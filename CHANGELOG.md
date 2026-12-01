@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.34] - Unreleased
+
+### Changed
+
+- CI measures coverage with tarpaulin's `llvm` engine
+  (`coverage-engine: llvm` on the shared `rust-ci.yml` call) instead
+  of the `ptrace` default. `ptrace` attributes lines through debug
+  info, so a dependency-only change could alter which lines it counts
+  and move Codecov project coverage with no source change.
+- `anyhow` 1.0.105 and `walkdir` 2.5.1 (#176);
+  `taiki-e/install-action` 2.90.8 in CI (#174).
+
 ## [0.0.33] - 2026-11-22
 
 ### Security
