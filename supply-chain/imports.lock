@@ -8,6 +8,13 @@ user-id = 2286
 user-login = "notriddle"
 user-name = "Michael Howell"
 
+[[publisher.anyhow]]
+version = "1.0.105"
+when = "2026-11-23"
+user-id = 3618
+user-login = "dtolnay"
+user-name = "David Tolnay"
+
 [[publisher.bumpalo]]
 version = "3.19.0"
 when = "2025-06-24"
@@ -110,6 +117,13 @@ when = "2026-11-17"
 user-id = 3204
 user-login = "KodrAus"
 user-name = "Ashley Mannix"
+
+[[publisher.walkdir]]
+version = "2.5.1"
+when = "2026-11-21"
+user-id = 189
+user-login = "BurntSushi"
+user-name = "Andrew Gallant"
 
 [[publisher.wasip2]]
 version = "1.0.4+wasi-0.2.12"

@@ -30,6 +30,10 @@ jobs:
       rust-version: 'stable'
       run-audit: false
       run-coverage: true
+      # llvm instruments the binary instead of reading debug info, so a
+      # dependency-only change cannot shift which lines ptrace counts
+      # and move Codecov project coverage with no source change.
+      coverage-engine: llvm
       run-cross-platform: true
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
