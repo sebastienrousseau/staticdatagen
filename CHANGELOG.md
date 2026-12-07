@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The API docs move to docs.staticdatagen.com**, on Cloudflare Workers
+  instead of GitHub Pages, through the shared `docs.yml` with
+  `host: cloudflare` (#180). `/` and `/staticdatagen` answer with a 301
+  to `/staticdatagen/index.html`, every page gets security headers, a
+  missing page gets a 404 status, and `doc.staticdatagen.com` answers
+  with a 301 to the same path on `docs.staticdatagen.com`.
 - Updated dependencies: `metadata-gen` `0.0.11` (#182), `comrak` `1.3`
   (#183), `http-handle` `0.0.11` (#184), `html-generator` `0.0.16`
   (#185), `staticweaver` `0.0.10` (#186), and `oxml` `0.0.20` (#187);
