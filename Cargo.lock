@@ -2020,10 +2020,20 @@ dependencies = [
 
 [[package]]
 name = "staticweaver"
-version = "0.0.8"
+version = "0.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e13e1682f0844ab981d46caa76c6326f831e1f8296c28c18015f6679567896b"
+checksum = "596f2bca5d9e99807aa067cc86f2abb64b4c8182661dd1570a57d06b6dbc593e"
 dependencies = [
+ "staticweaver-core",
+]
+
+[[package]]
+name = "staticweaver-core"
+version = "0.0.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "615cf60ae37868ac53c617efa09d04104df7cb4e81f2a6810f6a19e82f7aa6b3"
+dependencies = [
+ "euxis-commons 0.0.9",
  "fnv",
  "thiserror",
 ]
