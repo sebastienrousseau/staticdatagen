@@ -1,154 +1,105 @@
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
 # Contributing to staticdatagen
 
-Contributions are welcome. This guide covers the essentials.
+Contributions are welcome. This guide covers prerequisites, branch and
+commit conventions, verification gates, and pull request expectations.
 
 ## Prerequisites
 
-- **Rust 1.89.0+** (the `rust-version` in `Cargo.toml`; Cargo refuses
-  older toolchains).
-- Git with [commit signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)
-  configured.
-- For the full local gate: a nightly toolchain (Miri, cargo-fuzz,
-  cargo-llvm-cov), `cargo-deny`, `cargo-vet`, `cargo-audit`, `uv` and
-  `npx`. [`DEVELOPMENT.md`](DEVELOPMENT.md) lists what each is for.
+- **Rust 1.89.0+** (`rust-version` in `Cargo.toml`).
+- Git with SSH or GPG [commit signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)
+  and DCO sign-off (`git commit -S -s`).
+- For the full local gate (`make verify`): `cargo-deny`, `cargo-vet`
+  (`>= 0.10.2`), `cargo-audit`, `rust-code-analysis-cli` (`0.0.25`),
+  `uv`, and `npx`. See [`DEVELOPMENT.md`](DEVELOPMENT.md) for nightly
+  coverage and Miri commands.
 
-## Getting Started
+## Getting started
 
 ```sh
 git clone https://github.com/sebastienrousseau/staticdatagen.git
 cd staticdatagen
-make
+make verify
 ```
-
-`make` runs `cargo check`, `cargo clippy`, and `cargo test` in sequence.
 
 ## Branch naming
 
-Use Conventional Commits-flavoured prefixes. The branch prefix tells
-reviewers what kind of change to expect before they open the diff:
+Release iteration work lands on `feat/vX.Y.Z` (exactly `+0.0.1` above
+ the current crate version) and targets `main` through a single active
+release pull request. External contributors may use Conventional
+Commits-prefixed topic branches on their fork:
 
-| Prefix | Use when… | Example |
-|---|---|---|
-| `feat/` | adding user-visible behaviour or public API | `feat/typed-extraction` |
-| `fix/` | fixing a bug whose behaviour change is observable | `fix/unescape-double-decode` |
-| `perf/` | speeding up code without changing behaviour | `perf/single-pass-escape` |
-| `refactor/` | restructuring code without behaviour change | `refactor/split-flatteners` |
-| `docs/` | docs-only changes | `docs/adr-exact-pins` |
-| `test/` | tests-only changes | `test/cover-context-arms` |
-| `ci/` | CI / build / packaging changes | `ci/coverage-gate` |
-| `chore/` | dependency bumps and similar housekeeping | `chore/bump-quick-xml-0.42` |
-
-Release work lands on the branch named for the release it targets
-(`feat/vX.Y.Z`); open PRs against `main`.
+| Prefix | Use when | Example |
+| :--- | :--- | :--- |
+| `feat/` | Adding user-visible behaviour or release iteration | `feat/v0.0.35` |
+| `fix/` | Fixing an observable defect | `fix/unescape-double-decode` |
+| `perf/` | Speeding up code without behaviour change | `perf/single-pass-escape` |
+| `refactor/` | Restructuring code without behaviour change | `refactor/split-validators` |
+| `docs/` | Documentation-only changes | `docs/migration-guide` |
+| `test/` | Tests-only changes | `test/cover-context-arms` |
+| `ci/` | CI, build, or supply-chain workflow changes | `ci/clusterfuzzlite` |
+| `chore/` | Routine maintenance and dependency updates | `chore/update-lockfile` |
 
 ## Making changes
 
-1. Fork the repository and create a branch using the prefixes above.
-2. Write code. Match the local style of the file you're touching —
-   read 2–3 neighbours before introducing a new pattern.
-3. **Add or update tests in the same commit / PR** as the
-   behaviour change. Never as a follow-up. A regression fix lands with
-   the input that found it (`fuzz/regressions/` for fuzzer findings).
-4. Run the full check suite:
+1. Read [`AGENTS.md`](AGENTS.md) and [`docs/POLICIES.md`](docs/POLICIES.md)
+   before editing code.
+2. Match the style of neighbouring modules and keep every touched
+   function within the complexity ceilings (cyclomatic <= 10, cognitive
+   <= 15, Halstead <= 30, SLOC <= 60, file <= 500 production lines).
+3. **Ship tests in the same commit** as any behaviour change. Regression
+   fixes include the failing input (`fuzz/regressions/<target>/` for
+   fuzzer findings).
+4. Add no new third-party dependency without explicit maintainer approval
+   recorded in [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md).
+5. Run the single verification gate before pushing:
 
 ```sh
-make           # check + clippy + test
-make fmt       # rustfmt --check
-make lint      # markdownlint + codespell + REUSE
-make deny      # cargo-deny supply-chain audit
-make vet       # cargo-vet provenance (regenerate exemptions after a
-dep change)
+make verify
 ```
-
-5. Commit with `git commit -S` (signed).
 
 ## Commit messages
 
-[Conventional Commits](https://www.conventionalcommits.org/) format.
-The scope is the module or subsystem touched:
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
-```text
-<type>(<scope>): <imperative summary>
-
-<optional body explaining the why>
-
-<optional footer with breaking-change notes, issue refs>
-```
-
-Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `ci`,
-`chore`, `build`, `revert`.
-
-Scopes: `generators`, `models`, `modules`, `utilities`, `macros`,
-`locales`, `deps`, `repo`, `fuzz`, `bench`.
-
-Examples:
-
-```text
-fix(utilities): reject `..` components after sanitisation
-build(deps): html-generator 0.0.11 and metadata-gen 0.0.7
-test(generators): cover every news-sitemap field
-docs(adr): add 0002 sorted directory walk
-```
-
-Sign every commit (`git commit -S`). Unsigned commits won't be
-merged. Set up GPG or SSH signing per the
-[GitHub guide](https://docs.github.com/en/authentication/managing-commit-signature-verification).
+- Header: `<type>: <imperative summary>` (50 characters maximum).
+- Body: explain WHAT and WHY, wrapped at 72 characters.
+- Trailers: `Signed-off-by:` (`git commit -s`) on every commit, plus
+  `Assisted-by: <agent>:<model> [<tools>]` when an AI assistant helped.
+- No em dashes in commit messages, PR descriptions, or documentation.
 
 ## Pull requests
 
-- Open against `main`.
-- Title follows the same Conventional Commits format as commits.
-- Body includes:
-  - **What changed** in 1–3 bullets
-  - **Why** in plain English
-  - **Test plan** — what the reviewer should expect green
-- Keep PRs focused. One logical change per PR; mechanical
-  refactors and behaviour changes get separate PRs for blame
-  hygiene. Structure cleanups never couple to code changes.
-- CI must be green: clippy `-D warnings`, all tests, formatter,
-  REUSE compliance, supply-chain audit and vet, coverage gate
-  (98 % lines), Miri, fuzz corpus replay, docs lint.
+- Follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md):
+  two-line BLUF separated by a blank line, `## Highlights ⭐️`,
+  `## What's Changed`, `## Validation`, `## Checksums`, and
+  `**Full Changelog**`.
+- Keep changes surgical: separate structural cleanups from behavioural
+  changes in distinct atomic commits.
+- All CI checks must be green (`CI`, `Quality`, `Fuzz`, `Scorecard`).
 
 ## Code standards
 
-- `#![forbid(unsafe_code)]`. **No `unsafe` blocks, ever.** See
-  [ADR 0001](./docs/adr/0001-zero-unsafe-policy.md).
-- All public items require documentation (`#![warn(missing_docs)]`,
-  and `cargo doc` runs with warnings denied in CI).
-- Public docstring rule: lead with one-line summary; include
-  `# Examples` with working code; include `# Errors` for fallible
-  functions; include `# Panics` if any path can panic.
-- `cargo clippy --all-targets --all-features -- -D warnings` must pass.
-- `cargo fmt --check` must pass.
-- New behaviour ships with new tests *in the same commit*.
-- New deps must come with a one-line rationale in the commit
-  message body. A new lockfile entry is a code change.
+- `#![forbid(unsafe_code)]` across the crate ([ADR-0001](docs/adr/0001-zero-unsafe-policy.md)).
+- `#![deny(missing_docs)]` and `RUSTDOCFLAGS='-D warnings' cargo doc`:
+  every public item carries a summary, runnable `# Examples`, and
+  `# Errors` (plus `# Panics` if applicable).
+- `#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]`:
+  library code never panics on `unwrap` or `expect`.
+- Architectural decisions affecting output layout, public API, dependency
+  baselines, or safety invariants require an [ADR](docs/adr/README.md)
+  using [`docs/adr/TEMPLATE.md`](docs/adr/TEMPLATE.md).
 
-## Architectural decisions
+## Reporting issues and security vulnerabilities
 
-For changes that touch the generated file layout, the public API
-surface, the dependency floor, or core invariants like the unsafe
-policy: write an [ADR](./docs/adr/) before opening the PR. The
-template lives at [`docs/adr/TEMPLATE.md`](./docs/adr/TEMPLATE.md).
+Open bug reports on GitHub with a minimal reproducible content directory,
+expected vs actual output, `rustc --version`, and crate version.
 
-The bar is "would I want a future contributor to read this before
-proposing the opposite?" — if yes, ADR. If no, commit message
-suffices.
-
-## Reporting issues
-
-Open an issue on GitHub. Include:
-
-- A minimal content directory that reproduces the problem.
-- Expected behaviour vs. actual behaviour.
-- Rust version (`rustc --version`).
-- staticdatagen version (`grep '^version' Cargo.toml`).
-
-For security issues, **do not file a public issue.** See
-[SECURITY.md](./SECURITY.md) for the disclosure process.
+**Do not file public issues for security vulnerabilities.** Report them
+privately per [`SECURITY.md`](SECURITY.md).
 
 ## License
 
-By contributing, you agree that contributions are licensed under
-the same dual license as the project: [MIT](LICENSE-MIT) or
-[Apache 2.0](LICENSE-APACHE).
+Contributions are dual-licensed under [Apache-2.0](LICENSE-APACHE) or
+[MIT](LICENSE-MIT), matching the project license.

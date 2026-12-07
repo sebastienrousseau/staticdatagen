@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
 name: CI
 on:
   push:
@@ -8,60 +9,48 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# No caller-level `permissions:` block. A workflow-level block would
-# cap the ceiling for every reusable workflow we call, and `docs.yml`'s
-# `deploy` job requests `pages: write` + `id-token: write` (for GitHub
-# Pages OIDC). A restrictive ceiling here fails the workflow at
-# startup with "The nested job 'deploy' is requesting 'pages: write,
-# id-token: write', but is only allowed 'pages: none, id-token: none'".
-# Each reusable workflow declares its own job-level permissions, which
-# is the correct boundary.
+# Read-only by default; jobs that need broader permissions declare them.
+permissions:
+  contents: read
 
 jobs:
-  # ── Primary: stable, all checks, cross-platform ──────────────────
-  # `run-audit: false` because the reusable workflow's audit job only
-  # grants `contents: read`, leaving `rustsec/audit-check` unable to
-  # POST its check-run summary ("Resource not accessible by
-  # integration"). The local `audit` job below runs the same action
-  # with the `checks: write` permission it actually needs.
+  # Primary: stable, all checks, cross-platform (Linux, macOS, Windows)
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    permissions:
+      contents: read
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       rust-version: 'stable'
       run-audit: false
       run-coverage: true
-      # llvm instruments the binary instead of reading debug info, so a
-      # dependency-only change cannot shift which lines ptrace counts
-      # and move Codecov project coverage with no source change.
       coverage-engine: llvm
       run-cross-platform: true
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  # ── Audit: run inline with `checks: write` (the upstream reusable
-  # workflow only grants `contents: read`, which makes the
-  # `rustsec/audit-check` action fail when it tries to POST a
-  # check-run summary). Reads `.cargo/audit.toml` for the ignore list.
+  # Audit: RustSec advisory check across all features with read-only permissions.
   audit:
     name: Audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      checks: write
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
           show-progress: false
-      - uses: rustsec/audit-check@v2
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          tool: cargo-deny
+      - run: cargo deny --all-features check advisories
 
-  # ── MSRV: minimum supported Rust version ─────────────────────────
+  # MSRV: minimum supported Rust version
   msrv:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    permissions:
+      contents: read
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       rust-version: '1.89.0'
       run-fmt: false
@@ -70,9 +59,11 @@ jobs:
       run-coverage: false
       run-cross-platform: false
 
-  # ── Nightly: catch upcoming breakage early ────────────────────────
+  # Nightly: catch upcoming compiler breakage early
   nightly:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    permissions:
+      contents: read
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       rust-version: 'nightly'
       run-fmt: false
@@ -81,22 +72,34 @@ jobs:
       run-coverage: false
       run-cross-platform: false
 
-  # ── Security: audit, deny, CodeQL, dependency review ──────────────
+  # Security: cargo audit, CodeQL, dependency review
   security:
-    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@main
+    permissions:
+      contents: read
+      security-events: write
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       language: rust
       allow-ghsas: GHSA-2m76-cwhg-7wv6, GHSA-gfxp-f68g-8x78, GHSA-hhw4-xg65-fp2x
 
-  # ── Miri: detect undefined behaviour ──────────────────────────────
+  # Miri: detect undefined behaviour across non-I/O and macro modules
   miri:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      RUSTUP_TOOLCHAIN: nightly
+      MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-tree-borrows
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: nightly
           components: miri
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
       - run: |
           cargo +nightly miri test models -- --skip proptest
           cargo +nightly miri test utilities::element
@@ -104,18 +107,21 @@ jobs:
           cargo +nightly miri test locales
           cargo +nightly miri test macros::directory
           cargo +nightly miri test macros::custom
-        env:
-          MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-tree-borrows
 
-  # ── Semver: prevent accidental breaking changes ───────────────────
+  # Semver: prevent accidental public API breakage
   semver:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: obi1kenobi/cargo-semver-checks-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
 
-  # ── Docs: build and deploy to GitHub Pages ────────────────────────
+  # Docs: build and deploy API documentation
   docs:
     # docs.yml's GitHub Pages job asks for pages and id-token write, and
     # GitHub checks that at startup even though host: cloudflare skips
@@ -125,7 +131,7 @@ jobs:
       actions: read
       pages: write
       id-token: write
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       type: rust
       redirect-crate: staticdatagen

@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2024 - 2026 staticdatagen contributors
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+name: Scorecard
+
+# OpenSSF Scorecard: supply-chain posture, scored and published to the
+# OpenSSF REST API so the README badge and the public viewer work:
+#   badge:  https://api.scorecard.dev/projects/github.com/sebastienrousseau/staticdatagen/badge
+#   viewer: https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/staticdatagen
+#
+# Publishing verifies this file (ossf/scorecard-webapp): no workflow-level
+# write permission or env, `id-token: write` on the analysis job only, and
+# that job may hold only `uses:` steps from a short allowlist (checkout,
+# scorecard-action, upload-artifact, upload-sarif, harden-runner). The
+# SARIF upload runs in a separate job fed by the artifact.
+on:
+  branch_protection_rule:
+  schedule:
+    - cron: "20 4 * * 1"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run analysis
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          repo_token: ${{ secrets.SCORECARD_TOKEN || github.token }}
+          publish_results: true
+
+      - name: Upload the results as an artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Scorecard SARIF
+          path: results.sarif
+          retention-days: 5
+          if-no-files-found: error
+
+  upload:
+    name: Scorecard code scanning
+    needs: analysis
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+
+    steps:
+      - name: Download the results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Scorecard SARIF
+
+      - name: Ensure all Scorecard SARIF configurations are present
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          import copy
+          import json
+          from pathlib import Path
+
+          path = Path("results.sarif")
+          data = json.loads(path.read_text())
+          runs = data.get("runs", [])
+          existing = {
+              r.get("automationDetails", {}).get("id", "").split("/")[0]
+              for r in runs
+          }
+          if runs:
+              base_tool = copy.deepcopy(runs[0].get("tool", {}))
+              if "driver" in base_tool:
+                  base_tool["driver"]["rules"] = []
+              for cfg in ("supply-chain/branch-protection", "supply-chain/online-scm"):
+                  if cfg not in existing:
+                      runs.append({
+                          "tool": copy.deepcopy(base_tool),
+                          "automationDetails": {"id": f"{cfg}/"},
+                          "results": [],
+                      })
+              path.unlink()
+              path.write_text(json.dumps(data, indent=2))
+          PY
+
+      - name: Upload posture results to code scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: results.sarif
+          category: /tool:scorecard

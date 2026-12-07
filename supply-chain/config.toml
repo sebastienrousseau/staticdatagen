@@ -106,10 +106,6 @@ criteria = "safe-to-deploy"
 version = "0.54.0"
 criteria = "safe-to-deploy"
 
-[[exemptions.comrak]]
-version = "0.59.0"
-criteria = "safe-to-deploy"
-
 [[exemptions.console]]
 version = "0.16.4"
 criteria = "safe-to-deploy"
@@ -250,16 +246,8 @@ criteria = "safe-to-deploy"
 version = "0.2.13"
 criteria = "safe-to-deploy"
 
-[[exemptions.html-generator]]
-version = "0.0.11"
-criteria = "safe-to-deploy"
-
 [[exemptions.html5ever]]
 version = "0.39.0"
-criteria = "safe-to-deploy"
-
-[[exemptions.http-handle]]
-version = "0.0.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.icu_collections]]
@@ -320,10 +308,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.libc]]
 version = "0.2.186"
-criteria = "safe-to-deploy"
-
-[[exemptions.libm]]
-version = "0.2.16"
 criteria = "safe-to-deploy"
 
 [[exemptions.linux-raw-sys]]

@@ -9,9 +9,10 @@ version = 1
 [[annotations]]
 path = [
     ".editorconfig",
+    ".compliance.yml",
+    ".clusterfuzzlite/**",
     ".cargo/config.toml",
     "proptest-regressions/**",
-    "RELEASE_NOTES_v0.0.8.md",
     ".cargo/audit.toml",
     "tools/**",
     ".codespellrc",
