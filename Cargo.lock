@@ -1263,7 +1263,7 @@ checksum = "ce21822cfa1ac19023e4b69ee3f4045053c514e5780388dcfc1f3553cdc920f6"
 dependencies = [
  "memchr",
  "noyalib",
- "oxml",
+ "oxml 0.0.13",
  "serde",
  "serde_json",
  "thiserror",
@@ -1367,6 +1367,12 @@ name = "oxml"
 version = "0.0.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "396a52ae51fc990e11a3333ec3ed6e218cfc9135595ff687e048d4643a48d1f1"
+
+[[package]]
+name = "oxml"
+version = "0.0.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "07dd9ae71b5a23bee7005a3dbf5554e092bb5ac5d638678fa87d04ce6b3d903d"
 
 [[package]]
 name = "page_size"
@@ -1761,7 +1767,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0250405e85786ea4a054a5fb7883f63183d8fe4e2a95d762eab80dcfe264e79"
 dependencies = [
  "log",
- "oxml",
+ "oxml 0.0.13",
  "serde",
  "thiserror",
  "time",
@@ -1961,7 +1967,7 @@ dependencies = [
  "euxis-commons 0.0.2",
  "indicatif",
  "log",
- "oxml",
+ "oxml 0.0.13",
  "regex",
  "thiserror",
  "time",
@@ -2001,7 +2007,7 @@ dependencies = [
  "langweave",
  "log",
  "metadata-gen",
- "oxml",
+ "oxml 0.0.19",
  "proptest",
  "rayon",
  "regex",

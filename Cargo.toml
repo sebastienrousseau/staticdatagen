@@ -141,7 +141,7 @@ time = { version = "0.3", features = ["formatting", "parsing"] }
 uuid = { version = "1.23", features = ["v4"] }
 
 # XML processing
-oxml = { version = "0.0.13", default-features = false, features = ["std"] }
+oxml = { version = "0.0.19", default-features = false, features = ["std"] }
 
 # CNAME dependencies
 idna = "1.1"
