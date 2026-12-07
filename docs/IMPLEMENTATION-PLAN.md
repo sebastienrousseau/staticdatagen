@@ -76,7 +76,7 @@ worst complexity offenders in `src/modules/plaintext.rs` and
 | Supply-chain vet exemptions | 137 (down from 210) | `cargo vet --locked` (`110 fully audited, 24 partially audited, 137 exempted`) on 2026-12-07 (VERIFIED) |
 | Test suite | 870 passed (782 unit, 26 integration, 62 doctests), 0 failed | `cargo test --all-features --locked` at `a995441` on 2026-12-07 (VERIFIED) |
 | Complexity backlog | 26 functions (of 294) and 8 files over a ceiling | `python3 scripts/complexity-gate.py` at `c209b93` on 2026-12-07 (VERIFIED) |
-| Dependency baseline | 17 actions, 263 crates, 2 images, 12 tools | `python3 scripts/dependency-gate.py` at `c209b93` on 2026-12-07 (VERIFIED) |
+| Dependency baseline | 16 actions, 263 crates, 2 images, 12 tools | `python3 scripts/dependency-gate.py` on 2026-12-07 (VERIFIED) |
 
 | Milestone or work item | State | Evidence | What is left |
 | --- | --- | --- | --- |
@@ -171,7 +171,7 @@ proprietary plugins inside the library crate.
 | `./scripts/fuzz-replay.sh` | Pass: `fuzz_markdown`, `fuzz_html`, `fuzz_path` replayed 3 inputs each | 2026-12-07 |
 | `./scripts/check-features.sh` | Pass: 16 feature combinations compiled cleanly | 2026-12-07 |
 | `python3 scripts/complexity-gate.py` | Pass: 294 production functions measured, 26 function and 8 file offenders baselined | 2026-12-07 |
-| `python3 scripts/dependency-gate.py` | Pass: 17 actions, 263 crates, 2 images, 12 tools within baseline | 2026-12-07 |
+| `python3 scripts/dependency-gate.py` | Pass: 16 actions, 263 crates, 2 images, 12 tools within baseline | 2026-12-07 |
 
 - **Not done:** live ClusterFuzzLite container execution (runs in GitHub
   Actions on pull requests), live OpenSSF Scorecard REST API reading

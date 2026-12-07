@@ -95,7 +95,7 @@ jobs:
         run: ./scripts/fuzz-replay.sh
 
   docs-lint:
-    name: docs lint (markdownlint, codespell, REUSE, README, link-check)
+    name: docs lint (markdownlint, codespell, REUSE)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -115,7 +115,7 @@ jobs:
           python3 -c 'import json; d = json.load(open(".devcontainer/devcontainer.json")); assert d.get("image") and d.get("postCreateCommand")'
 
   cargo-vet:
-    name: supply-chain (cargo-deny, cargo-vet, dependency-gate)
+    name: cargo-vet
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -163,7 +163,7 @@ jobs:
         run: python3 scripts/complexity-gate.py
 
   release-hygiene:
-    name: versions, feature powerset, examples, doctests, benches, rustdoc
+    name: versions, examples, benches
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

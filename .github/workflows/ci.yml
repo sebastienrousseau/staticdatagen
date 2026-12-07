@@ -9,16 +9,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# No caller-level `permissions:` block. A workflow-level block would
-# cap the ceiling for every reusable workflow we call, and `docs.yml`'s
-# `deploy` job requests `pages: write` + `id-token: write` (for GitHub
-# Pages / Workers OIDC). Each job and reusable workflow declares its own
-# least-privilege permissions.
+# Read-only by default; jobs that need broader permissions declare them.
+permissions:
+  contents: read
 
 jobs:
   # Primary: stable, all checks, cross-platform (Linux, macOS, Windows)
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    permissions:
+      contents: read
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       rust-version: 'stable'
       run-audit: false
@@ -28,28 +28,29 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  # Audit: run inline with `checks: write` so rustsec/audit-check can
-  # publish its check-run summary. Reads `.cargo/audit.toml`.
+  # Audit: RustSec advisory check across all features with read-only permissions.
   audit:
     name: Audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      checks: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
           show-progress: false
-      - uses: rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998 # v2.0.0
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          tool: cargo-deny
+      - run: cargo deny --all-features check advisories
 
   # MSRV: minimum supported Rust version
   msrv:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    permissions:
+      contents: read
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       rust-version: '1.89.0'
       run-fmt: false
@@ -60,7 +61,9 @@ jobs:
 
   # Nightly: catch upcoming compiler breakage early
   nightly:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    permissions:
+      contents: read
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       rust-version: 'nightly'
       run-fmt: false
@@ -71,7 +74,10 @@ jobs:
 
   # Security: cargo audit, CodeQL, dependency review
   security:
-    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@main
+    permissions:
+      contents: read
+      security-events: write
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       language: rust
       allow-ghsas: GHSA-2m76-cwhg-7wv6, GHSA-gfxp-f68g-8x78, GHSA-hhw4-xg65-fp2x
@@ -125,7 +131,7 @@ jobs:
       actions: read
       pages: write
       id-token: write
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@c7ae0ef020111820e1569d9e4634eeeed3339e50 # main
     with:
       type: rust
       redirect-crate: staticdatagen

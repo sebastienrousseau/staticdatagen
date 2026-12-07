@@ -56,7 +56,7 @@ make verify     # runs every local CI check
 CI spans four workflows:
 
 - [`ci.yml`](.github/workflows/ci.yml): cross-platform tests (Linux,
-  macOS, Windows), MSRV (`1.89.0`), nightly, `rustsec/audit-check`,
+  macOS, Windows), MSRV (`1.89.0`), nightly, RustSec advisory checks,
   CodeQL, Miri, `cargo-semver-checks`, and API docs deployment.
 - [`quality.yml`](.github/workflows/quality.yml): 98% line coverage,
   `1.89.0`/stable/beta toolchain matrix, fuzz corpus replay, docs lint,
