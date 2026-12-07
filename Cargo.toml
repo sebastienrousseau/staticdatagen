@@ -131,7 +131,7 @@ url = "2.5"
 # Utilities
 euxis-commons = { version = "0.0.9", default-features = false, features = ["path"] } # Shared path-containment rule (`commons::path::safe_join`)
 langweave = { version = "0.0.4", optional = true }
-metadata-gen = { version = "0.0.9", default-features = false, features = ["std", "yaml", "toml", "json", "html"] }
+metadata-gen = { version = "0.0.11", default-features = false, features = ["std", "yaml", "toml", "json", "html"] }
 regex = "1.12"
 walkdir = "2.5"                             # Recursive directory walk for nested-locale `_posts/<lang>/` trees
 rss-gen = "0.0.13"

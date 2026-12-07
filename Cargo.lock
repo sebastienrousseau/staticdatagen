@@ -904,7 +904,7 @@ dependencies = [
  "indexmap",
  "log",
  "mdx-gen",
- "noyalib",
+ "noyalib 0.0.58",
  "once_cell",
  "pulldown-latex",
  "regex",
@@ -1257,12 +1257,12 @@ dependencies = [
 
 [[package]]
 name = "metadata-gen"
-version = "0.0.9"
+version = "0.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce21822cfa1ac19023e4b69ee3f4045053c514e5780388dcfc1f3553cdc920f6"
+checksum = "d5a64c66c5f31763911f01695cd734ad377164bcf64bf079b57114e0d8e427c8"
 dependencies = [
  "memchr",
- "noyalib",
+ "noyalib 0.0.64",
  "oxml",
  "serde",
  "serde_json",
@@ -1308,6 +1308,20 @@ dependencies = [
  "hashbrown 0.17.1",
  "indexmap",
  "libm",
+ "memchr",
+ "rustc-hash",
+ "serde_core",
+ "smallvec",
+]
+
+[[package]]
+name = "noyalib"
+version = "0.0.64"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3cf2ffa70c599216d9382e0d5c6be46e487ca311ad32d330b7e331246eea0ae"
+dependencies = [
+ "hashbrown 0.17.1",
+ "indexmap",
  "memchr",
  "rustc-hash",
  "serde_core",
