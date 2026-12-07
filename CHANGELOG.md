@@ -5,6 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.35] - 2026-12-07
+
+### Security
+
+- Constrained `serde_json` to `>= 1.0.157` in `Cargo.toml` and updated
+  `Cargo.lock` to `1.0.157`, resolving `RUSTSEC-2026-0649` (`RawValue`
+  map deserialisation validation bypass) and `RUSTSEC-2026-0650`
+  (`Value` parsing recursion stack overflow).
+- Moved `pin-project-lite` off yanked `0.2.18` to `0.2.19` (#179).
+
+### Added
+
+- `.compliance.yml` declaring `tier: L3` and `criticality: core`.
+- ClusterFuzzLite continuous pull-request fuzzing (`.clusterfuzzlite/`
+  and `.github/workflows/fuzz.yml`), committed `fuzz/Cargo.lock`, and
+  stable-toolchain seed/regression replay (`scripts/fuzz-seeds.sh`,
+  `scripts/fuzz-replay.sh`).
+- OpenSSF Scorecard workflow (`.github/workflows/scorecard.yml`) and
+  `workflow_dispatch` dry-run mode on `.github/workflows/release.yml`.
+- Single verification target `make verify` and CI gates for README
+  template structure (`scripts/check-readme.py`), intra-repository
+  Markdown links and anchors (`scripts/check-doc-links.py`), Cargo
+  feature combinations (`scripts/check-features.sh`), complexity
+  ceilings (`scripts/complexity-gate.py`,
+  `scripts/complexity-baseline.json`), and dependency baselines
+  (`scripts/dependency-gate.py`, `scripts/dependency-baseline.json`).
+- VHS terminal recording recipe (`.github/demo.tape`) and rendered
+  visual demo (`.github/demo.gif`).
+- Reference documentation under `docs/`: `POLICIES.md`,
+  `DEPENDENCIES.md`, `COMPARISON.md`, `BENCHMARKS.md`, `MIGRATION.md`,
+  and `IMPLEMENTATION-PLAN.md`.
+
+### Changed
+
+- Updated dependencies: `metadata-gen` `0.0.11` (#182), `comrak` `1.3`
+  (#183), `http-handle` `0.0.11` (#184), `html-generator` `0.0.16`
+  (#185), `staticweaver` `0.0.10` (#186), and `oxml` `0.0.20` (#187);
+  updated CI actions `taiki-e/install-action` `2.90.13` and
+  `astral-sh/setup-uv` `10.4.2` (#181).
+- Audited dependency deltas and publisher trust entries in
+  `supply-chain/audits.toml`, pruning stale `cargo-vet` exemptions and
+  lowering `supply-chain/exemptions-baseline.txt` from `210` to `137`.
+- Aligned `README.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `AGENTS.md`,
+  `DEVELOPMENT.md`, `CONTRIBUTING.md`, `SECURITY.md`, and
+  `docs/ARCHITECTURE.md` with portfolio standards, pinned all
+  third-party actions in `ci.yml` by full commit SHA, and removed
+  shadowing duplicates under `.github/`.
+
 ## [0.0.34] - 2026-12-01
 
 ### Changed

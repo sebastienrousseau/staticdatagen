@@ -65,7 +65,7 @@
 
 ```toml
 [dependencies]
-staticdatagen = "0.0.34"
+staticdatagen = "0.0.35"
 ```
 
 Or from the command line:
@@ -79,7 +79,7 @@ With the optional preview server (`staticdatagen::Server`, backed by
 
 ```toml
 [dependencies]
-staticdatagen = { version = "0.0.34", features = ["server"] }
+staticdatagen = { version = "0.0.35", features = ["server"] }
 ```
 
 From source:
