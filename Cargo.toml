@@ -122,7 +122,7 @@ serde_json = "1.0"
 
 # Content generation
 comrak = { version = "0.59", default-features = false }
-html-generator = "0.0.15"
+html-generator = "0.0.16"
 
 # Web and networking
 http-handle = { version = "0.0.10", optional = true }
