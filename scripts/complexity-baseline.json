@@ -1,0 +1,177 @@
+{
+  "ceilings": {
+    "cognitive": 15,
+    "cyclomatic": 10,
+    "file_prod_lines": 500,
+    "halstead": 30,
+    "sloc": 60
+  },
+  "files": {
+    "src/compiler/service.rs": 730,
+    "src/lib.rs": 535,
+    "src/models/data.rs": 1922,
+    "src/modules/json.rs": 513,
+    "src/modules/navigation.rs": 840,
+    "src/utilities/dates.rs": 589,
+    "src/utilities/directory.rs": 539,
+    "src/utilities/write.rs": 533
+  },
+  "functions": {
+    "src/compiler/service.rs::compile": {
+      "cognitive": 9,
+      "cyclomatic": 21,
+      "halstead": 20.7,
+      "sloc": 121
+    },
+    "src/compiler/service.rs::derive_permalink": {
+      "cognitive": 6,
+      "cyclomatic": 13,
+      "halstead": 20.5,
+      "sloc": 45
+    },
+    "src/compiler/service.rs::process_file": {
+      "cognitive": 5,
+      "cyclomatic": 12,
+      "halstead": 20.5,
+      "sloc": 102
+    },
+    "src/generators/cname.rs::CnameConfig::validate_domain": {
+      "cognitive": 13,
+      "cyclomatic": 11,
+      "halstead": 24.0,
+      "sloc": 42
+    },
+    "src/generators/humans.rs::HumansConfig::from_metadata": {
+      "cognitive": 9,
+      "cyclomatic": 12,
+      "halstead": 22.5,
+      "sloc": 35
+    },
+    "src/generators/humans.rs::HumansGenerator::generate": {
+      "cognitive": 9,
+      "cyclomatic": 10,
+      "halstead": 16.1,
+      "sloc": 68
+    },
+    "src/generators/news_sitemap.rs::NewsSiteMapGenerator::try_generate_xml": {
+      "cognitive": 2,
+      "cyclomatic": 12,
+      "halstead": 17.7,
+      "sloc": 55
+    },
+    "src/generators/news_sitemap.rs::validate_url": {
+      "cognitive": 6,
+      "cyclomatic": 13,
+      "halstead": 22.5,
+      "sloc": 31
+    },
+    "src/generators/tags.rs::generate_tags": {
+      "cognitive": 14,
+      "cyclomatic": 28,
+      "halstead": 22.0,
+      "sloc": 71
+    },
+    "src/models/data.rs::CnameData::validate": {
+      "cognitive": 12,
+      "cyclomatic": 11,
+      "halstead": 23.9,
+      "sloc": 40
+    },
+    "src/models/data.rs::FileData::validate": {
+      "cognitive": 5,
+      "cyclomatic": 14,
+      "halstead": 16.2,
+      "sloc": 63
+    },
+    "src/models/data.rs::HumansData::validate": {
+      "cognitive": 4,
+      "cyclomatic": 14,
+      "halstead": 17.5,
+      "sloc": 56
+    },
+    "src/models/data.rs::ManifestData::validate": {
+      "cognitive": 15,
+      "cyclomatic": 18,
+      "halstead": 19.8,
+      "sloc": 85
+    },
+    "src/models/data.rs::NewsData::validate": {
+      "cognitive": 12,
+      "cyclomatic": 14,
+      "halstead": 19.4,
+      "sloc": 49
+    },
+    "src/models/data.rs::RssData::set": {
+      "cognitive": 1,
+      "cyclomatic": 23,
+      "halstead": 14.6,
+      "sloc": 26
+    },
+    "src/models/data.rs::RssData::validate": {
+      "cognitive": 7,
+      "cyclomatic": 14,
+      "halstead": 20.9,
+      "sloc": 48
+    },
+    "src/models/data.rs::SecurityData::validate": {
+      "cognitive": 18,
+      "cyclomatic": 29,
+      "halstead": 25.8,
+      "sloc": 92
+    },
+    "src/models/data.rs::validate_color": {
+      "cognitive": 5,
+      "cyclomatic": 11,
+      "halstead": 22.4,
+      "sloc": 28
+    },
+    "src/modules/plaintext.rs::convert_to_plain_text": {
+      "cognitive": 46,
+      "cyclomatic": 25,
+      "halstead": 31.2,
+      "sloc": 87
+    },
+    "src/modules/postprocessor.rs::post_process_html": {
+      "cognitive": 7,
+      "cyclomatic": 12,
+      "halstead": 26.1,
+      "sloc": 73
+    },
+    "src/modules/robots.rs::sanitize_url": {
+      "cognitive": 7,
+      "cyclomatic": 11,
+      "halstead": 19.6,
+      "sloc": 32
+    },
+    "src/modules/security.rs::convert_rfc2822_to_iso8601": {
+      "cognitive": 2,
+      "cyclomatic": 20,
+      "halstead": 12.7,
+      "sloc": 47
+    },
+    "src/utilities/dates.rs::parse_iso8601": {
+      "cognitive": 11,
+      "cyclomatic": 22,
+      "halstead": 28.4,
+      "sloc": 58
+    },
+    "src/utilities/dates.rs::parse_rfc2822": {
+      "cognitive": 5,
+      "cyclomatic": 16,
+      "halstead": 23.9,
+      "sloc": 39
+    },
+    "src/utilities/dates.rs::parse_zone": {
+      "cognitive": 5,
+      "cyclomatic": 24,
+      "halstead": 28.3,
+      "sloc": 37
+    },
+    "src/utilities/file.rs::add": {
+      "cognitive": 12,
+      "cyclomatic": 11,
+      "halstead": 24.6,
+      "sloc": 83
+    }
+  }
+}

@@ -1,20 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 #
-# The gates the repository standard requires that `ci.yml` does not
-# cover: coverage threshold, fuzz corpus replay, docs lint, cargo-vet
-# provenance, version consistency, examples and benches.
-#
-# Miri is deliberately *not* here. `ci.yml` already runs it, scoped to
-# the modules it can verify — `models`, `utilities::element`,
-# `utilities::uuid`, `locales`. This crate writes a whole site to disk,
-# so almost every other test opens or creates files, and Miri's
-# isolation forbids `open` and `mkdir`. An unscoped
-# `cargo miri test --lib` fails on the first such test; duplicating the
-# job here unscoped would only add a red check that verifies nothing
-# `ci.yml` does not already verify.
-#
-# Kept separate from ci.yml so the shared `rust-ci.yml` call there stays
-# a straight upgrade path when the pipelines repo changes.
+# Repository-standard quality gates complementing `ci.yml`:
+#   * 98% line coverage gate (cargo-llvm-cov)
+#   * OS x toolchain verification matrix (MSRV 1.89.0, stable, beta)
+#   * Committed fuzz seed & regression corpus replay (scripts/fuzz-replay.sh)
+#   * Docs, README template, Markdown link-check, REUSE, codespell, devcontainer
+#   * Blocking supply-chain checks: cargo-deny, cargo-vet ratchet, dependency gate
+#   * Complexity ceiling ratchet (rust-code-analysis-cli, scripts/complexity-gate.py)
+#   * Release hygiene: version sync, feature powerset, examples, doctests, benches, rustdoc
 
 name: Quality
 
@@ -39,6 +32,8 @@ jobs:
     name: coverage (98% lines)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: nightly
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,56 +42,60 @@ jobs:
         with:
           toolchain: nightly
           components: llvm-tools-preview
+      - name: Verify nightly toolchain is active
+        run: rustc --version | grep -F -- '-nightly'
       - uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
-      # Installs cargo-llvm-cov.
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
           tool: cargo-llvm-cov
-      # The threshold and its rationale live in DEVELOPMENT.md. A number
-      # chosen once and defended beats chasing 100%.
-      # The threshold and its rationale live in DEVELOPMENT.md. A number
-      # chosen once and defended beats chasing 100%.
-      # The threshold and its rationale live in DEVELOPMENT.md. A number
-      # chosen once and defended beats chasing 100%.
       - run: cargo llvm-cov --all-features --locked --fail-under-lines 98
 
-
-  fuzz-replay:
-    name: fuzz build + corpus replay
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  toolchain-matrix:
+    name: toolchain (${{ matrix.toolchain }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        toolchain: ["1.89.0", "stable", "beta"]
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: nightly
+          toolchain: ${{ matrix.toolchain }}
+      - name: Verify requested toolchain is active
+        run: |
+          rustc --version
+          if [ "${{ matrix.toolchain }}" = "1.89.0" ]; then
+            rustc --version | grep -F 'rustc 1.89.0 '
+          fi
+      - uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
+      - run: cargo check --all-features --all-targets --locked
+
+  fuzz-replay:
+    name: fuzz build + corpus replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
       - uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
         with:
           workspaces: fuzz
-      # From source, deliberately. The prebuilt binary taiki-e ships is
-      # a musl build and mis-infers the fuzz target triple, so it emits
-      # sanitized fuzzers for x86_64-unknown-linux-musl and dies on
-      # "sanitizer is incompatible with statically linked libc".
-      - run: cargo install --locked cargo-fuzz
-      # -runs=0 replays the committed inputs without generating new
-      # ones: the seeds prove the targets still build and run, and
-      # fuzz/regressions/ proves a fixed crash cannot come back.
-      - name: Build every target and replay the corpus
-        working-directory: fuzz
-        run: |
-          set -euo pipefail
-          cargo +nightly fuzz build
-          for target in $(cargo +nightly fuzz list); do
-            echo "== $target"
-            dirs=("corpus/$target")
-            [ -d "regressions/$target" ] && dirs+=("regressions/$target")
-            cargo +nightly fuzz run "$target" -- -runs=0 "${dirs[@]}"
-          done
+      - name: Build fuzz targets and replay committed seeds and regressions
+        run: ./scripts/fuzz-replay.sh
 
   docs-lint:
-    name: docs lint (markdownlint, codespell, REUSE)
+    name: docs lint (markdownlint, codespell, REUSE, README, link-check)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -104,12 +103,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: npx --yes markdownlint-cli2 "**/*.md" "!target/**" "!fuzz/**"
+      - run: npx --yes markdownlint-cli2 "**/*.md" "!target/**" "!fuzz/**" "!node_modules/**"
       - run: uvx codespell
       - run: uvx --with chardet reuse lint
+      - name: README template compliance
+        run: python3 scripts/check-readme.py
+      - name: Markdown link-check
+        run: python3 scripts/check-doc-links.py
+      - name: Validate devcontainer configuration
+        run: |
+          python3 -c 'import json; d = json.load(open(".devcontainer/devcontainer.json")); assert d.get("image") and d.get("postCreateCommand")'
 
   cargo-vet:
-    name: cargo-vet
+    name: supply-chain (cargo-deny, cargo-vet, dependency-gate)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -118,20 +124,14 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          # Pinned by SHA, the action cannot read the toolchain from the
-          # ref, so it is named here.
           toolchain: stable
       - uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
-      # Pinned: releases before 0.10 reject a `[[trusted.*]]` entry that
-      # names a `trusted-publisher` instead of a `user-id`, which is how
-      # a crates.io Trusted Publishing release is attested.
-      # Installs cargo-vet.
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
-          tool: cargo-vet@0.10.2
+          tool: cargo-deny,cargo-vet@0.10.2
+      - name: Enforce cargo deny advisories, licenses, bans, and sources
+        run: cargo deny --all-features check
       - run: cargo vet --locked
-      # Exemptions may shrink, never grow. A new dependency arrives with
-      # an audit or a trust entry, not with another exemption.
       - name: Exemption ratchet
         run: |
           set -euo pipefail
@@ -142,9 +142,11 @@ jobs:
             echo "::error::exemptions grew from $baseline to $current"
             exit 1
           fi
+      - name: Dependency baseline and inventory gate
+        run: python3 scripts/dependency-gate.py
 
-  release-hygiene:
-    name: versions, examples, benches
+  complexity:
+    name: complexity (per-function and per-file ceilings)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -153,16 +155,31 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          # Pinned by SHA, the action cannot read the toolchain from the
-          # ref, so it is named here.
           toolchain: stable
       - uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
-      # Every version-bearing file must agree with Cargo.toml before a
-      # tag exists, not after the release workflow rejects the tag.
+      - name: Install rust-code-analysis-cli
+        run: cargo install rust-code-analysis-cli --version 0.0.25 --locked
+      - name: Enforce complexity baseline
+        run: python3 scripts/complexity-gate.py
+
+  release-hygiene:
+    name: versions, feature powerset, examples, doctests, benches, rustdoc
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
       - run: ./scripts/verify-release-versions.sh
-      # Docs that run: an example that stops working fails the build.
+      - name: Feature powerset check
+        run: ./scripts/check-features.sh
       - run: make examples
-      # Benches stay compiling and runnable; no measurement is asserted.
+      - name: Doctest and README install snippet verification
+        run: cargo test --doc --all-features --locked
       - run: cargo bench --all-features -- --test
       - name: rustdoc with warnings denied
         env:

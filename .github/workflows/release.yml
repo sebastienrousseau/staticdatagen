@@ -1,7 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Tag-triggered release pipeline with workflow_dispatch dry-run support
+# (REPO-STANDARD section 4). Pushing a signed annotated `vX.Y.Z` tag
+# builds target archives (including static x86_64-unknown-linux-musl),
+# generates SLSA build provenance attestations and an SPDX JSON SBOM
+# (`sbom.spdx.json`), publishes the GitHub Release titled
+# `staticdatagen <VERSION>` using `docs/releases/v<VERSION>.md`, and
+# publishes to crates.io via OIDC Trusted Publishing.
 name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Build release archives without publishing to GitHub Releases or crates.io'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -10,7 +26,6 @@ permissions:
   packages: write
 
 jobs:
-  # ── Gate: full CI must pass before release ────────────────────────
   ci:
     uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
     with:
@@ -18,35 +33,13 @@ jobs:
       run-coverage: false
       run-cross-platform: true
 
-  # ── Release: cross-compile, publish, SBOM ─────────────────────────
-  # `rust-targets` MUST be a JSON-encoded array of `{target, os}`
-  # objects — the reusable workflow's matrix accesses
-  # `matrix.platform.target` and `matrix.platform.os`. Passing a bare
-  # string array silently produces a matrix that expands to zero
-  # valid jobs, so `build-rust` is skipped, `release-rust` (which
-  # `needs: build-rust`) is skipped, and no GitHub Release is
-  # published — this is exactly what happened on the v0.0.10 tag
-  # (manually published with `gh release create v0.0.10`).
   release:
     needs: ci
     uses: sebastienrousseau/pipelines/.github/workflows/release.yml@main
     with:
       language: rust
-      # aarch64-unknown-linux-gnu and x86_64-unknown-linux-musl are back.
-      #
-      # Both were dropped because `onig_sys` runs a cc-rs build script that
-      # needs a cross linker ubuntu-latest does not carry, and the fail-fast
-      # matrix let one missing linker cancel every other build and skip
-      # `Release Rust` with them. aarch64 went in #118; dropping it revealed
-      # musl behind it, dropped in #122.
-      #
-      # sebastienrousseau/pipelines#9 now installs gcc-aarch64-linux-gnu and
-      # musl-tools and sets CARGO_TARGET_*_LINKER, so the builds can link.
-      # This repository tracks that workflow at @main, so the fix is live.
-      #
-      # The value below must be PURE JSON. The reusable workflow calls
-      # fromJSON on it, and JSON has no comments — a `#` inside the block
-      # scalar is data, not a comment, and makes the parse fail (#119).
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+      # Pure JSON array of {target, os} objects consumed via fromJSON().
       rust-targets: |
         [
           {"target":"x86_64-unknown-linux-gnu",  "os":"ubuntu-latest"},
