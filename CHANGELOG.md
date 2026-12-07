@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.36] - 2026-12-07
+
+### Security
+
+- Updated `defmt` and `defmt-macros` to `1.2.0` and `defmt-parser` to
+  `1.1.0` in `Cargo.lock` and `fuzz/Cargo.lock`, eliminating
+  `proc-macro-error2` and `proc-macro-error-attr2` (`RUSTSEC-2026-0173`)
+  and removing `RUSTSEC-2026-0173` from `.cargo/audit.toml`.
+- Added `osv-scanner.toml`, `fuzz/osv-scanner.toml`, and lockstep
+  integration tests (`tests/advisory_sync.rs`) so OpenSSF Scorecard's
+  OSV vulnerability scan stays synchronised with `deny.toml` and
+  `.cargo/audit.toml`.
+
+### Changed
+
+- Audited `defmt`, `defmt-macros`, and `defmt-parser` deltas in
+  `supply-chain/audits.toml`, ratcheting `supply-chain/exemptions-baseline.txt`
+  from `137` to `134` and `scripts/dependency-baseline.json` from `263`
+  to `261` crates.
+
 ## [0.0.35] - 2026-12-07
 
 ### Security

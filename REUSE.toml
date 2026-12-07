@@ -30,6 +30,8 @@ path = [
     "Cargo.lock",
     "Makefile",
     "deny.toml",
+    "osv-scanner.toml",
+    "fuzz/osv-scanner.toml",
     "audit.toml",
     "codecov.yml",
     "rust-toolchain.toml",

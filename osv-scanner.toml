@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2024 - 2026 staticdatagen contributors
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Ignore list for the OSV-Scanner check OpenSSF Scorecard runs against
+# Cargo.lock (`.github/workflows/scorecard.yml`, "Vulnerabilities" check).
+#
+# Kept in lockstep with `deny.toml`, `.cargo/audit.toml`, and
+# `fuzz/osv-scanner.toml`; `tests/advisory_sync.rs` fails the test suite if
+# any of the four files drifts.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2025-0141"
+reason = "bincode 1.3.3 informational unmaintained notice via html-generator -> mdx-gen -> syntect 5.3.0 (used only to load compiled-in TextMate syntax dumps, never untrusted input); no upstream syntect release drops it yet"

@@ -55,6 +55,24 @@ criteria = "safe-to-run"
 delta = "0.2.17 -> 0.3.1"
 notes = "Unsafe is limited to CPUID, xgetbv behind the OSXSAVE check, cpucfg asm on loongarch64 (pure, nomem), getauxval(AT_HWCAP) and a read-only sysctlbyname with a NUL-terminated name and 4-byte output. AVX detection now requires OS YMM support; adds sha512, sm3 and sm4. No build script, no env or file I/O."
 
+[[audits.defmt]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "1.1.0 -> 1.2.0"
+notes = "Full source diff read (196 lines across 4 .rs files and Cargo.toml): adds optional panic-message feature, str formatting impl, and raises MSRV to 1.81; zero new unsafe, zero I/O, network, process, or build.rs changes."
+
+[[audits.defmt-macros]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "1.1.0 -> 1.2.0"
+notes = "Full source diff read (1518 lines across 18 .rs files and Cargo.toml): replaces unmaintained proc-macro-error2 (RUSTSEC-2026-0173) with syn 3 and syn::Error::to_compile_error diagnostics; zero unsafe, file, network, process, or env access."
+
+[[audits.defmt-parser]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "1.0.0 -> 1.1.0"
+notes = "Full source diff read (270 lines across src/lib.rs, src/tests.rs, and Cargo.toml): adds non-public Warning enum for unmatched braces and includes LICENSE-APACHE and LICENSE-MIT; zero unsafe, build.rs, or I/O."
+
 [[audits.euxis-commons]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
