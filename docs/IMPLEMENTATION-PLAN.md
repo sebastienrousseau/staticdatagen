@@ -73,10 +73,10 @@ worst complexity offenders in `src/modules/plaintext.rs` and
 | Open Dependabot / code / secret alerts | 0 / 0 / 0 | `gh api repos/sebastienrousseau/staticdatagen/{dependabot,code-scanning,secret-scanning}/alerts?state=open --jq length` on 2026-12-07 (VERIFIED) |
 | Open issues / PRs | 0 issues; 7 Dependabot PRs (`#181` to `#187`) superseded on `feat/v0.0.35` | `gh issue list --state open`, `gh pr list --state open` on 2026-12-07 (VERIFIED) |
 | Native vulnerability audit | 0 vulnerabilities (`serde_json` constrained to `>= 1.0.157`) | `cargo audit --deny warnings` and `cargo deny --all-features check` at `a995441` on 2026-12-07 (VERIFIED) |
-| Supply-chain vet exemptions | 137 (down from 210) | `cargo vet --locked` (`110 fully audited, 24 partially audited, 137 exempted`) on 2026-12-07 (VERIFIED) |
-| Test suite | 870 passed (782 unit, 26 integration, 62 doctests), 0 failed | `cargo test --all-features --locked` at `a995441` on 2026-12-07 (VERIFIED) |
-| Complexity backlog | 26 functions (of 294) and 8 files over a ceiling | `python3 scripts/complexity-gate.py` at `c209b93` on 2026-12-07 (VERIFIED) |
-| Dependency baseline | 16 actions, 263 crates, 2 images, 12 tools | `python3 scripts/dependency-gate.py` on 2026-12-07 (VERIFIED) |
+| Supply-chain vet exemptions | 134 (down from 210) | `cargo vet --locked` (`108 fully audited, 27 partially audited, 134 exempted`) on 2026-12-07 (VERIFIED) |
+| Test suite | 869 passed (782 unit, 28 integration, 59 doctests), 0 failed | `cargo test --all-features --locked` on 2026-12-07 (VERIFIED) |
+| Complexity backlog | 26 functions (of 294) and 8 files over a ceiling | `python3 scripts/complexity-gate.py` on 2026-12-07 (VERIFIED) |
+| Dependency baseline | 16 actions, 261 crates, 2 images, 12 tools | `python3 scripts/dependency-gate.py` on 2026-12-07 (VERIFIED) |
 
 | Milestone or work item | State | Evidence | What is left |
 | --- | --- | --- | --- |
@@ -165,13 +165,13 @@ proprietary plugins inside the library crate.
 | `cargo audit --deny warnings` (at `f3ab66a`) | Failed: `RUSTSEC-2026-0649` and `RUSTSEC-2026-0650` on `serde_json 1.0.154` | 2026-12-07 |
 | `cargo audit --deny warnings` (at `a995441`) | Pass: 0 vulnerabilities across 272 crate entries | 2026-12-07 |
 | `cargo deny --all-features check` | Pass: `advisories ok, bans ok, licenses ok, sources ok` | 2026-12-07 |
-| `cargo vet --locked` | Pass: `110 fully audited, 24 partially audited, 137 exempted` | 2026-12-07 |
+| `cargo vet --locked` | Pass: `108 fully audited, 27 partially audited, 134 exempted` | 2026-12-07 |
 | `cargo clippy --all-targets --all-features --locked -- -D warnings` | Pass: 0 warnings | 2026-12-07 |
-| `cargo test --all-features --locked` | Pass: 782 unit + 26 integration + 62 doctests = 870 passed, 0 failed | 2026-12-07 |
+| `cargo test --all-features --locked` | Pass: 782 unit + 28 integration + 59 doctests = 869 passed, 0 failed | 2026-12-07 |
 | `./scripts/fuzz-replay.sh` | Pass: `fuzz_markdown`, `fuzz_html`, `fuzz_path` replayed 3 inputs each | 2026-12-07 |
 | `./scripts/check-features.sh` | Pass: 16 feature combinations compiled cleanly | 2026-12-07 |
 | `python3 scripts/complexity-gate.py` | Pass: 294 production functions measured, 26 function and 8 file offenders baselined | 2026-12-07 |
-| `python3 scripts/dependency-gate.py` | Pass: 16 actions, 263 crates, 2 images, 12 tools within baseline | 2026-12-07 |
+| `python3 scripts/dependency-gate.py` | Pass: 16 actions, 261 crates, 2 images, 12 tools within baseline | 2026-12-07 |
 
 - **Not done:** live ClusterFuzzLite container execution (runs in GitHub
   Actions on pull requests), live OpenSSF Scorecard REST API reading

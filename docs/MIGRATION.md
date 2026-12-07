@@ -78,7 +78,7 @@ directly.
 
 ```toml
 [dependencies]
-staticdatagen = { version = "0.0.35", features = ["server"] }
+staticdatagen = { version = "0.0.36", features = ["server"] }
 ```
 
 ## 3. Standalone CLI static site generators
