@@ -43,6 +43,12 @@ criteria = "safe-to-deploy"
 delta = "0.55.0 -> 0.56.0"
 notes = "Full source diff read. No unsafe added or changed; build.rs unchanged; no new fs, network, process or env access in library code. Fixes several DoS cases (table autocomplete cap, emphasis mod-three, relaxed autolink rescans, footnotes, header ids, recursive collect_text). The tagfilter extension is removed (a compile error if used). HTML and href escaping are rewritten on memchr-n with the same byte sets and outputs, so their correctness rests on memchr-n match iteration, audited separately. Default HTML output unchanged except fences indented with tabs."
 
+[[audits.comrak]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.56.0 -> 1.3.0"
+notes = "Library source scanned across src/: zero std::fs, std::net, std::process, or std::env usage outside CLI modules (main.rs, cli.rs); build.rs unchanged; strings.rs removes three unsafe as_bytes_mut sites leaving one ASCII-preserving as_mut_vec; scanners.rs regenerated from scanners.re; fixes entity-decoded link URL/title injection in CommonMark writer (#968); optional grid_table and serde features off by default."
+
 [[audits.cpufeatures]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-run"
@@ -168,6 +174,12 @@ criteria = "safe-to-deploy"
 delta = "0.13.1 -> 0.14.0"
 notes = "No unsafe, no I/O. CHD generator refactored to a flat bucket buffer with deterministic tie-breaking and a usize::MAX empty-slot sentinel; lambda lowered from 5 to 3. Optional ptrhash generator (off by default) retries seeds from a fixed-seed RNG. Build-time only."
 
+[[audits.phf_macros]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.13.1 -> 0.14.0"
+notes = "Proc-macro delta 0.13.1 -> 0.14.0 (src/lib.rs, src/parse.rs): edition 2024, key-type homogeneity check, optional ptrhash feature delegation to phf_generator; zero unsafe, no build.rs, no fs, network, process or env access."
+
 [[audits.phf_shared]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -216,11 +228,35 @@ criteria = "safe-to-deploy"
 version = "0.0.13"
 notes = "Same-author crate (sebastienrousseau/rssgen). #![forbid(unsafe_code)]; replaces quick-xml and xml-rs with oxml 0.0.13; no build.rs, proc-macro, network, or process access."
 
+[[audits.scraper]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.27.0 -> 0.29.0"
+notes = "Delta 0.27.0 -> 0.29.0: updates cssparser 0.38, html5ever 0.40, selectors 0.41 and drops direct tendril dependency; zero unsafe in library code, no build.rs, no network or process access in library modules."
+
+[[audits.selectors]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.38.0 -> 0.41.0"
+notes = "Delta 0.38.0 -> 0.41.0: edition 2024, removes build.rs and phf/phf_codegen build dependency, updates cssparser 0.38 and servo_arc 0.5; zero unsafe lines added or modified, no fs, network, process or env access."
+
 [[audits.serde_json]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "1.0.151 -> 1.0.154"
 notes = "Keeps -0 as a float, returns None for non-finite f32 conversions, reports precise positions for invalid UTF-8 in RawValue, and adds an optional foldhash hasher for no_std preserve_order maps. No unsafe, I/O, network or build script changes."
+
+[[audits.serde_json]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "1.0.154 -> 1.0.157"
+notes = "Security fixes for RUSTSEC-2026-0649 (RawValue map deserialization validates JSON via ignore_raw_value) and RUSTSEC-2026-0650 (recursion depth check when parsing Value from untrusted input); build.rs writes a generated private module alias into OUT_DIR only; no new unsafe, network, or process access."
+
+[[audits.servo_arc]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.4.3 -> 0.5.0"
+notes = "Delta 0.4.3 -> 0.5.0 (lib.rs): edition 2024 explicit unsafe blocks inside existing unsafe fns and unsafe extern C under non-default gecko_refcount_logging; mark_as_intentionally_leaked stores STATIC_REFCOUNT; no build.rs, no I/O."
 
 [[audits.sitemap-gen]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -315,8 +351,29 @@ notes = "Same-author crate."
 criteria = "safe-to-deploy"
 user-id = 186843 # Sebastien Rousseau (sebastienrousseau)
 start = "2024-10-07"
-end = "2027-07-26"
+end = "2027-12-01"
 notes = "Same-author crate."
+
+[[trusted.html-generator]]
+criteria = "safe-to-deploy"
+trusted-publisher = "github:sebastienrousseau/html-generator"
+start = "2026-09-01"
+end = "2027-12-01"
+notes = "Published through crates.io Trusted Publishing from sebastienrousseau/html-generator."
+
+[[trusted.http-handle]]
+criteria = "safe-to-deploy"
+user-id = 186843 # Sebastien Rousseau (sebastienrousseau)
+start = "2024-10-01"
+end = "2027-12-01"
+notes = "Same-author crate."
+
+[[trusted.http-handle]]
+criteria = "safe-to-deploy"
+trusted-publisher = "github:sebastienrousseau/http-handle"
+start = "2026-09-01"
+end = "2027-12-01"
+notes = "Published through crates.io Trusted Publishing from sebastienrousseau/http-handle."
 
 [[trusted.langweave]]
 criteria = "safe-to-deploy"
@@ -364,14 +421,21 @@ notes = "Published through crates.io Trusted Publishing from its own release wor
 criteria = "safe-to-deploy"
 user-id = 186843 # Sebastien Rousseau (sebastienrousseau)
 start = "2026-10-01"
-end = "2027-10-31"
+end = "2027-12-01"
 notes = "Same-author crate."
+
+[[trusted.oxml]]
+criteria = "safe-to-deploy"
+trusted-publisher = "github:sebastienrousseau/oxml"
+start = "2026-10-01"
+end = "2027-12-01"
+notes = "Published through crates.io Trusted Publishing from sebastienrousseau/oxml."
 
 [[trusted.oxml]]
 criteria = "safe-to-deploy"
 trusted-publisher = "github:sebastienrousseau/xmlschema"
 start = "2026-10-01"
-end = "2027-10-31"
+end = "2027-12-01"
 notes = "Published through crates.io Trusted Publishing from sebastienrousseau/xmlschema."
 
 [[trusted.regex]]
@@ -434,14 +498,28 @@ notes = "Published through crates.io Trusted Publishing from sebastienrousseau/s
 criteria = "safe-to-deploy"
 user-id = 186843 # Sebastien Rousseau (sebastienrousseau)
 start = "2024-10-17"
-end = "2027-07-26"
+end = "2027-12-01"
 notes = "Same-author crate."
 
 [[trusted.staticweaver]]
 criteria = "safe-to-deploy"
 trusted-publisher = "github:sebastienrousseau/staticweaver"
 start = "2026-09-01"
-end = "2027-07-26"
+end = "2027-12-01"
+notes = "Published through crates.io Trusted Publishing from sebastienrousseau/staticweaver."
+
+[[trusted.staticweaver-core]]
+criteria = "safe-to-deploy"
+user-id = 186843 # Sebastien Rousseau (sebastienrousseau)
+start = "2026-09-01"
+end = "2027-12-01"
+notes = "Same-author crate."
+
+[[trusted.staticweaver-core]]
+criteria = "safe-to-deploy"
+trusted-publisher = "github:sebastienrousseau/staticweaver"
+start = "2026-09-01"
+end = "2027-12-01"
 notes = "Published through crates.io Trusted Publishing from sebastienrousseau/staticweaver."
 
 [[trusted.toml_edit]]

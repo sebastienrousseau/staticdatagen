@@ -36,6 +36,18 @@ user-id = 1139
 user-login = "Manishearth"
 user-name = "Manish Goregaokar"
 
+[[publisher.html-generator]]
+version = "0.0.16"
+when = "2026-12-02"
+trusted-publisher = "github:sebastienrousseau/html-generator"
+
+[[publisher.http-handle]]
+version = "0.0.11"
+when = "2026-11-07"
+user-id = 186843
+user-login = "sebastienrousseau"
+user-name = "Sebastien Rousseau"
+
 [[publisher.langweave]]
 version = "0.0.2"
 when = "2026-02-20"
@@ -47,6 +59,28 @@ user-name = "Sebastien Rousseau"
 version = "0.4.35"
 when = "2026-10-30"
 trusted-publisher = "github:rust-lang/log"
+
+[[publisher.metadata-gen]]
+version = "0.0.11"
+when = "2026-12-01"
+user-id = 186843
+user-login = "sebastienrousseau"
+user-name = "Sebastien Rousseau"
+
+[[publisher.noyalib]]
+version = "0.0.63"
+when = "2026-11-19"
+trusted-publisher = "github:sebastienrousseau/noyalib"
+
+[[publisher.noyalib]]
+version = "0.0.64"
+when = "2026-11-23"
+trusted-publisher = "github:sebastienrousseau/noyalib"
+
+[[publisher.oxml]]
+version = "0.0.20"
+when = "2026-12-05"
+trusted-publisher = "github:sebastienrousseau/oxml"
 
 [[publisher.regex]]
 version = "1.13.2"
@@ -75,6 +109,20 @@ when = "2026-10-27"
 user-id = 6825
 user-login = "sunfishcode"
 user-name = "Dan Gohman"
+
+[[publisher.staticweaver]]
+version = "0.0.10"
+when = "2026-11-07"
+user-id = 186843
+user-login = "sebastienrousseau"
+user-name = "Sebastien Rousseau"
+
+[[publisher.staticweaver-core]]
+version = "0.0.10"
+when = "2026-11-07"
+user-id = 186843
+user-login = "sebastienrousseau"
+user-name = "Sebastien Rousseau"
 
 [[publisher.toml_edit]]
 version = "0.25.13+spec-1.1.0"
