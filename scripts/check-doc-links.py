@@ -75,7 +75,13 @@ def main() -> int:
                 if frag and frag not in heads[path]:
                     problems.append(f"{rel}: missing in-page anchor #{frag}")
                 continue
-            dest = (path.parent / file_part).resolve()
+            if file_part.startswith("/") and rel.parts[:2] == ("examples", "content"):
+                stem = file_part.strip("/")
+                if stem.endswith("/index.html"):
+                    stem = stem[: -len("/index.html")]
+                dest = (ROOT / "examples" / "content" / f"{stem or 'index'}.md").resolve()
+            else:
+                dest = (path.parent / file_part).resolve()
             if not dest.exists():
                 problems.append(f"{rel}: broken path {file_part}")
             elif frag and dest.suffix == ".md" and dest in heads:

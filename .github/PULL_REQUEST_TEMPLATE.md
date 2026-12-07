@@ -1,27 +1,40 @@
-<!-- SPDX-FileCopyrightText: 2026 staticdatagen -->
-<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<!-- SPDX-FileCopyrightText: 2024 - 2026 staticdatagen contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!--
+PR description template. Global rule: see ~/Code/AGENTS.md section 4 "PR Descriptions"
+and section 3 "Key Release Invariants".
+  - Start directly with a two-line BLUF separated by a blank line:
+    line 1 begins with "This PR " and states what it does;
+    line 2 states why it matters or the outcome.
+  - Never use the em dash character in the title or body. Use commas, colons,
+    parentheses, or a spaced hyphen instead.
+  - Direct, concrete, human prose: no filler, no tool-attribution footer.
+-->
 
-## Summary
+This PR announces what it does in one plain line.
 
-<!-- What does this change and why? One or two sentences. -->
+State why it matters or the outcome in one plain line.
 
-## Related issue
+## Highlights ⭐️
 
-<!-- e.g. "Closes #123". Use "N/A" if none. -->
+* **Headline**: One or two plain sentences on what changed for the user.
+* **Headline**: One or two plain sentences.
 
-## Type of change
+## What's Changed
 
-- [ ] Bug fix (non-breaking)
-- [ ] New feature (non-breaking)
-- [ ] Breaking change (API or behaviour)
-- [ ] Docs / CI / tooling only
+* `type: commit subject` by @sebastienrousseau
 
-## Checklist
+## Validation
 
-- [ ] `cargo fmt --all --check` is clean
-- [ ] `cargo clippy --all-targets --all-features -- -D warnings` is clean
-- [ ] `cargo test --all-features` passes (added/updated tests for the change)
-- [ ] Public API changes are documented and reflected in `CHANGELOG.md`
-- [ ] No new `unsafe` (the workspace is `#![forbid(unsafe_code)]`)
-- [ ] Commits are signed (CI verifies this)
-- [ ] Considered MSRV (1.86) and `no_std` impact, where relevant
+* `make verify`: result, with test counts.
+* `cargo package --list --locked`: clean packaged file list.
+
+## Checksums
+
+SHA-256 of the artifacts produced on this branch:
+
+```text
+<sha256>  <artifact-path>
+```
+
+**Full Changelog**: https://github.com/sebastienrousseau/staticdatagen/compare/v0.0.34...v0.0.35

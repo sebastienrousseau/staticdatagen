@@ -1,105 +1,109 @@
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
 # Security Policy
 
 ## Supported Versions
 
 | Version | Supported |
-|:--------|:---------:|
-| 0.0.x   | Yes       |
+| :--- | :---: |
+| 0.0.x (latest release) | Yes |
 
 ## Reporting a Vulnerability
 
-Report security vulnerabilities through [GitHub private vulnerability reporting](https://github.com/sebastienrousseau/staticdatagen/security/advisories/new).
+Report security vulnerabilities privately through
+[GitHub private vulnerability reporting](https://github.com/sebastienrousseau/staticdatagen/security/advisories/new).
 
-Do not open a public issue for security reports.
+Do not open a public issue or pull request for security reports.
 
 Include:
 
-- A description of the vulnerability.
-- Steps to reproduce.
-- Affected versions.
-- Any suggested fix (optional).
+- A description of the vulnerability and its impact.
+- Minimal steps or input files to reproduce.
+- Affected crate versions and feature flags.
+- Any suggested fix or mitigation (optional).
 
-Expect an initial response within 48 hours. A fix or mitigation plan will follow within 7 days of confirmation.
+Expect an initial response within 48 hours and a remediation plan within
+7 days of confirmation.
 
 ## Security Design
 
-staticdatagen reads content an author writes and writes a whole site to
-disk. Path handling and template rendering are the two surfaces that
-matter, because both decide what ends up in files a server will serve.
+`staticdatagen` reads Markdown and front-matter content and writes a
+static site tree to disk. Path containment, HTML attribute escaping, and
+front-matter/template parsing are the primary security boundaries.
 
-- `#![forbid(unsafe_code)]` — zero unsafe blocks, guaranteed by the
-  compiler.
-- No C dependencies, no FFI, no network I/O.
+- `#![forbid(unsafe_code)]`: zero `unsafe` blocks, enforced by the
+  compiler ([ADR-0001](docs/adr/0001-zero-unsafe-policy.md)).
+- `#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]`:
+  non-test library paths cannot panic via `unwrap` or `expect`.
+- Pure-Rust default stack: no C FFI dependencies and no network I/O in
+  default builds (the optional `server` feature is off by default).
 
 ### Path safety
 
-`utilities::security::sanitize_path` is the boundary for every path the
-compiler touches. It rejects empty paths, `..` traversal, absolute paths
-where a relative one is expected, and paths that escape the directory
-they are resolved against. `validate_directory` checks that a directory
-is usable for its stated purpose before anything is written into it.
+Every path derived from content, front matter, or site configuration is
+joined under its trusted root with `euxis-commons::path::safe_join`
+([ADR-0003](docs/adr/0003-path-sanitisation-boundary.md)) and rejected
+with an error (never silently rewritten) if it is absolute or climbs
+above the root. `utilities::security::sanitize_path` additionally
+restricts characters to alphanumerics and `/ . - _`.
 
-`fuzz_path` asserts two properties beyond not panicking: a path the
-function accepts never contains a `..` component, and sanitising an
-already-sanitised path returns it unchanged, so a second pass cannot
-smuggle anything past the first.
+`fuzz_path` and `proptest` suites assert two invariants beyond panic
+freedom: accepted paths contain no `..` traversal component, and
+sanitising an accepted path is idempotent.
 
 ### Generated output
 
-Content is rendered through `staticweaver` templates. Values that reach
-a template come from the author's own front matter, not from a visitor,
-so the threat model is a mistake rather than an attacker — but the HTML
-post-processor still runs over generated markup with the same escaping
-the rest of the family uses.
+Content renders through `staticweaver` layouts, and navigation/tag
+generators escape `&`, `<`, `>`, `"`, and `'` via
+`metadata_gen::utils::escape_html` so page titles, tag names, and
+permalinks cannot break out of HTML attributes.
 
-Raw HTML in a Markdown body reaches the page unchanged, `<script>`
-included: the compiler renders with `html-generator`'s
-`allow_unsafe_html`, because authors write `<section>`, `<figure>` and
-inline SVG on purpose. Markdown from anyone you do not trust needs
-sanitising before it reaches the compiler. `create_comrak_options` is
-the exception: it renders in comrak's safe mode, which omits raw HTML.
+Raw HTML inside trusted author Markdown bodies passes through by design
+(`allow_unsafe_html` in `html-generator`) so authors can embed
+`<section>`, `<figure>`, and inline SVG. Untrusted third-party Markdown
+must be sanitised before reaching `compile()`;
+`utilities::directory::create_comrak_options` uses Comrak's safe mode,
+which omits raw HTML.
 
-Directory listings are walked with `WalkDir::sort_by_file_name`, so two
-builds of the same content produce byte-identical output on any
-filesystem. That is a correctness property rather than a security one,
-and it is what makes a golden-file comparison meaningful.
+Directory traversal is sorted with `WalkDir::sort_by_file_name`
+([ADR-0002](docs/adr/0002-sorted-directory-walk.md)), producing
+byte-identical builds across filesystems.
 
 ### Fuzzing
 
-`fuzz/` holds three libFuzzer targets: content preprocessing and
-plain-text extraction, HTML post-processing, and path sanitisation. All
-three walk strings by hand rather than through a parser, which is where
-byte-boundary panics live, and a panic mid-build leaves a site half
-written. A committed seed corpus and every fixed-bug reproducer replay
-on each push; see [`DEVELOPMENT.md`](DEVELOPMENT.md).
+`fuzz/` defines three libFuzzer targets (`fuzz_markdown`, `fuzz_html`,
+`fuzz_path`). Continuous coverage-guided fuzzing runs on pull requests
+via ClusterFuzzLite (`.clusterfuzzlite/` and `.github/workflows/fuzz.yml`),
+and `scripts/fuzz-replay.sh` replays every committed seed and regression
+input on every push.
 
-### Supply Chain### Supply Chain
+### Supply Chain
 
-- `cargo-deny` (licences, advisories, sources) and `cargo-audit` in CI.
-- Dependency provenance recorded with `cargo-vet` (`supply-chain/`);
-  exemptions are regenerated on every dependency change and the CI
-  ratchet lets the count shrink but never grow.
-- The first-party crates it builds on — `html-generator`,
-  `metadata-gen`, `staticweaver`, `langweave`, `sitemap-gen` — are
-  trusted in `cargo-vet` by publisher, and a bump is
-  a deliberate release of this crate with its own changelog entry.
-- Test-only crates live in `[dev-dependencies]`, so a consumer's build
-  does not pull them.
-- `Cargo.lock` committed for deterministic builds; CI builds `--locked`.
-- Third-party actions in `quality.yml` are SHA-pinned. `ci.yml` and
-  `release.yml` still reference tags and the shared `pipelines`
-  workflows at `@main`.
-- REUSE/SPDX compliance linted in CI.
+- Blocking `cargo-deny` (advisories, licenses, bans, sources) and
+  `cargo-audit` checks in CI. Published advisories on direct dependencies
+  are constrained in `Cargo.toml` so vulnerable versions cannot resolve.
+- Dependency provenance tracked with `cargo-vet` (`supply-chain/`), with
+  a CI ratchet preventing `supply-chain/exemptions-baseline.txt` from
+  growing.
+- Monotonically non-increasing dependency baseline enforced by
+  `scripts/dependency-gate.py` and documented in
+  [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md).
+- `Cargo.lock` and `fuzz/Cargo.lock` committed and built with `--locked`
+  in CI.
+- Third-party GitHub Actions pinned by full commit SHA across workflows,
+  ClusterFuzzLite builder image pinned by SHA-256 digest, and OpenSSF
+  Scorecard published via `.github/workflows/scorecard.yml`.
+- REUSE 3.3 / SPDX licensing verified on every push.
 
 ### Commit Integrity
 
-All commits on the main branch are signed, and releases are signed
-tags. The release-signing key is published in [`KEYS.asc`](KEYS.asc):
+Commits on `main` and release tags are cryptographically signed. The
+release-signing public key is published in [`KEYS.asc`](KEYS.asc):
 
 ```text
 4B7F16C909C7A8EE9BED338A4F047EDF5F90F638
 ```
 
 Signing key `Sebastien Rousseau <sebastian.rousseau@gmail.com>`,
-ed25519, signing-only, expires 2028-08-16. Verify the fingerprint out
-of band before trusting it.
+ed25519, signing-only, expires 2028-08-16. Verify the fingerprint out of
+band before trusting it.

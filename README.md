@@ -1,24 +1,28 @@
 <!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
 <p align="center">
-  <img src="https://cloudcdn.pro/staticdatagen/v1/logos/staticdatagen.svg" alt="StaticDataGen logo" width="128" />
+  <img src="https://cloudcdn.pro/staticdatagen/v1/logos/staticdatagen.svg" alt="staticdatagen logo" width="128" />
 </p>
 
 <h1 align="center">staticdatagen</h1>
 
 <p align="center">
-  The structured-data layer for Rust static sites — HTML, RSS, sitemaps,
-  Open Graph, Twitter Card, and JSON-LD from one content tree, with zero
-  <code>unsafe</code> and the YAML/markdown stack pre-vetted.
+  The pure-Rust structured-data and site-compilation library for static websites: HTML, RSS, XML and News sitemaps, Open Graph, Twitter Cards, JSON-LD, and PWA manifests from one content tree, with zero <code>unsafe</code> code.
 </p>
 
 <p align="center">
-  <a href="https://github.com/sebastienrousseau/staticdatagen/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/staticdatagen/ci.yml?style=for-the-badge&logo=github" alt="Build" /></a>
-  <a href="https://crates.io/crates/staticdatagen"><img src="https://img.shields.io/crates/v/staticdatagen.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Crates.io" /></a>
-  <a href="https://docs.rs/staticdatagen"><img src="https://img.shields.io/badge/docs.rs-staticdatagen-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs.rs" /></a>
-  <a href="https://codecov.io/gh/sebastienrousseau/staticdatagen"><img src="https://img.shields.io/codecov/c/github/sebastienrousseau/staticdatagen?style=for-the-badge&logo=codecov" alt="Coverage" /></a>
-  <a href="https://www.bestpractices.dev/projects/14539"><img src="https://img.shields.io/cii/level/14539?style=for-the-badge&label=OpenSSF%20Best%20Practices&logo=openssf" alt="OpenSSF Best Practices" /></a>
-  <a href="https://lib.rs/crates/staticdatagen"><img src="https://img.shields.io/badge/lib.rs-v0.0.17-orange.svg?style=for-the-badge" alt="lib.rs" /></a>
+  <a href="https://github.com/sebastienrousseau/staticdatagen/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/staticdatagen/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://crates.io/crates/staticdatagen"><img src="https://img.shields.io/crates/v/staticdatagen.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Registry" height="28" /></a>
+  <a href="https://docs.rs/staticdatagen"><img src="https://img.shields.io/badge/docs.rs-staticdatagen-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/staticdatagen"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/staticdatagen?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="LICENSE-APACHE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/staticdatagen/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/rust-1.89.0%2B-93450a.svg?style=for-the-badge&logo=rust" alt="Rust 1.89.0 or later" height="28" /></a>
+  <a href="https://www.bestpractices.dev/projects/14539"><img src="https://img.shields.io/cii/level/14539?style=for-the-badge&label=OpenSSF%20Best%20Practices&logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
+  <a href="https://codecov.io/gh/sebastienrousseau/staticdatagen"><img src="https://img.shields.io/codecov/c/github/sebastienrousseau/staticdatagen?style=for-the-badge&logo=codecov" alt="Coverage" height="28" /></a>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sebastienrousseau/staticdatagen/main/.github/demo.gif" alt="staticdatagen terminal demo compiling Markdown content and templates into a full static site with manifest, security.txt, CNAME, humans.txt, RSS, and sitemaps" width="100%" />
 </p>
 
 ---
@@ -27,84 +31,89 @@
 
 **Getting started**
 
-- [Install](#install) — Cargo, MSRV, features
-- [Quick Start](#quick-start) — compile a site in ten lines
+- [Install](#install): Cargo dependency, feature flags, source checkout
+- [Requirements](#requirements): minimum toolchain policy, platforms
+- [Quick Start](#quick-start): compile a site in ten lines
+
+**The staticdatagen ecosystem**
+
+- [The staticdatagen ecosystem](#the-staticdatagen-ecosystem): `staticdatagen` and its companion crates
 
 **Library reference**
 
-- [Why staticdatagen?](#why-staticdatagen) — design rationale
-- [What a build produces](#what-a-build-produces) — the artefacts
-- [Determinism](#determinism) — why builds are reproducible
-- [Modules](#modules) — top-level surface
-- [Library Usage](#library-usage) — `compile`, errors, UUID, version
-- [Configuration](#configuration) — what gets emitted
-- [Examples](#examples) — runnable example index
+- [Capabilities at a glance](#capabilities-at-a-glance): the current surface by theme
+- [Ecosystem comparison](#ecosystem-comparison): short matrix; full table at [`docs/COMPARISON.md`](docs/COMPARISON.md)
+- [Benchmarks](#benchmarks): headline numbers; full table at [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
+- [Features](#features): module-level capability list and Cargo feature flags
+- [Configuration](#configuration): core options, front-matter keys, and API usage
+- [Examples](#examples): 25 runnable examples
 
 **Operational**
 
-- [When not to use staticdatagen](#when-not-to-use-staticdatagen) — limitations
-- [Stability guarantees](#stability-guarantees) — SemVer axis, output stability
-- [Minimum-toolchain policy](#minimum-toolchain-policy)
-- [Development](#development) — local loop, CI
-- [Security](#security) — guarantees and audit cadence
-- [Documentation](#documentation) — reference links
+- [When not to use staticdatagen](#when-not-to-use-staticdatagen): limitations
+- [Development](#development): `make` targets, fuzzing, CI gates
+- [Security](#security): safety invariants, containment, and supply chain
+- [Documentation](#documentation): all reference docs
+- [Stability guarantees](#stability-guarantees): SemVer axis, output stability, minimum toolchain discipline
 - [License](#license)
 
 ---
 
 ## Install
 
+### As a Rust library
+
 ```toml
 [dependencies]
 staticdatagen = "0.0.34"
 ```
 
-Or via Cargo:
+Or from the command line:
 
 ```bash
 cargo add staticdatagen
 ```
 
-### MSRV
-
-| Crate | MSRV | Notes |
-|---|---|---|
-| `staticdatagen` | **1.89.0** | Pinned via `rust-version` in `Cargo.toml`; enforced by the dedicated MSRV CI job. |
-
-Tested on macOS (Intel + Apple Silicon), Linux (x86_64 GNU + musl), and Windows (x86_64-msvc).
-
-### Cargo features
-
-| Feature | Default? | Pulls in | Adds | Status |
-|---|:---:|---|---|---|
-| `full` | ❌ | `rss + sitemap + i18n + server` | Everything, including the preview server. | Stable |
-| `rss` | ✅ | — | RSS feed emission knob. | Currently always-on; per-feature gating ([#78](https://github.com/sebastienrousseau/staticdatagen/issues/78)) was slated for v0.0.11 and has not landed. |
-| `sitemap` | ✅ | — | Sitemap + news-sitemap emission knob. | Currently always-on; per-feature gating ([#78](https://github.com/sebastienrousseau/staticdatagen/issues/78)) was slated for v0.0.11 and has not landed. |
-| `i18n` | ✅ | `langweave 0.0.4` | Enables the `locales` module for translated string handling. | Active. |
-| `server` | ❌ | `http-handle 0.0.10` | Re-exports `staticdatagen::Server` for serving a built site. | Opt-in since 0.0.14, when `http-handle` was `AGPL-3.0-only`. It was relicensed to Apache-2.0 OR MIT in 0.0.7, so this is no longer a licence matter — it stays opt-in because a preview server is not something every consumer should carry. |
-| `minimal` | ❌ | — | Reserved for a smaller surface; currently equivalent to disabling `full`. | Reserved; real gating ([#78](https://github.com/sebastienrousseau/staticdatagen/issues/78)) has not landed. |
-| `async` | ❌ | — | Reserved name; no async surface yet. | Reserved. |
-| `serde` | ❌ | — | Always-on via the unconditional `serde` direct dep. | Reserved. |
-
-Every feature combination is Apache-2.0 OR MIT as of 0.0.16. `server` remains opt-in on dependency-weight grounds, not licence ones.
+With the optional preview server (`staticdatagen::Server`, backed by
+`http-handle`):
 
 ```toml
-# Default — Apache-2.0 OR MIT all the way down.
-[dependencies]
-staticdatagen = "0.0.34"
-
-# Preview server. Pulls `http-handle` (Apache-2.0 OR MIT since 0.0.7).
 [dependencies]
 staticdatagen = { version = "0.0.34", features = ["server"] }
 ```
 
+From source:
+
+```bash
+git clone https://github.com/sebastienrousseau/staticdatagen.git
+cd staticdatagen
+make
+```
+
+---
+
+## Requirements
+
+- **Minimum toolchain policy:** Rust **1.89.0 or later**, declared via
+  `rust-version` in `Cargo.toml` and verified on every push in CI. Raising
+  the floor happens only in a release with its reason recorded in
+  [`CHANGELOG.md`](CHANGELOG.md) and [`docs/POLICIES.md`](docs/POLICIES.md).
+  No claim is made about Linux distribution LTS compilers without an
+  explicit distribution mapping table.
+- **Platforms:** tested on Linux (`x86_64-unknown-linux-gnu`,
+  `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-gnu`), macOS
+  (`aarch64-apple-darwin`, `x86_64-apple-darwin`), and Windows
+  (`x86_64-pc-windows-msvc`).
+- **Runtime prerequisites:** none. Default builds are pure Rust with zero
+  C/FFI links and perform local filesystem I/O only.
+
+| Crate | Minimum toolchain (MSRV) | Edition | CI verification |
+| :--- | :--- | :--- | :--- |
+| `staticdatagen` | **1.89.0** | 2021 | Dedicated `1.89.0`, `stable`, `beta`, and `nightly` jobs across Linux, macOS, and Windows |
+
 ---
 
 ## Quick Start
-
-Compile a content tree into a publishable static site. The example
-below is doctest-runnable: every type, function, and import resolves
-in the current release.
 
 ```rust,no_run
 use staticdatagen::compile;
@@ -112,154 +121,12 @@ use std::path::Path;
 
 fn main() -> anyhow::Result<()> {
     // Inputs:
-    //   - `content/`   markdown files with YAML frontmatter
-    //   - `templates/` HTML templates (staticweaver / MiniJinja syntax)
-    // Outputs (after the build directory is renamed to the site path):
-    //   - `public/index.html`, `public/sitemap.xml`, `public/rss.xml`,
-    //     `public/manifest.json`, `public/robots.txt`, `public/humans.txt`,
-    //     `public/security.txt`, `public/CNAME`, `public/<page>/index.html`.
-    compile(
-        Path::new("build"),      // build_dir_path  — scratch space
-        Path::new("content"),    // content_path    — markdown sources
-        Path::new("public"),     // site_path       — final output root
-        Path::new("templates"),  // template_path   — HTML templates
-    )?;
-    Ok(())
-}
-```
-
-Pre-flight checklist for `content/`:
-
-- Each `.md` file carries YAML frontmatter (`---` delimited).
-- Frontmatter sets at least `title`, `description`, `permalink`.
-- Optional but recommended: `layout` (defaults to `"page"`),
-  `author`, `changefreq`, `last_modified`, `og:image`, `twitter:image`.
-- Subdirectories are walked recursively; per-locale trees
-  (`content/fr/`, `content/_posts/ar/`) are preserved into the
-  output URL.
-
----
-
-## Why staticdatagen?
-
-The crate covers the *structured-data layer* of a static site — the
-parts a search engine, an RSS reader, an LLM crawler, or a manifest
-consumer parses, as distinct from the HTML body itself.
-
-Three design choices motivate the rewrite from a hand-rolled
-sitemap-plus-RSS pipeline:
-
-1. **One content tree, every artefact.** Frontmatter is parsed once
-   per page (via `metadata-gen`), `html-generator` renders the Markdown
-   and `staticweaver` the layouts, and the same metadata feeds RSS,
-   sitemap, JSON-LD, Open Graph, Twitter Card, manifest, robots,
-   humans, security, and CNAME emitters. No duplication, no drift
-   between the HTML you publish and the metadata that describes it.
-
-2. **`#![forbid(unsafe_code)]` at the crate root.** Every direct
-   dependency is pure-Rust; the YAML stack migrated to `noyalib`
-   (see [v0.0.9 CHANGELOG](CHANGELOG.md)) which drops the C-FFI
-   `libyml` link entirely. `cargo audit`, `cargo deny`, and `miri`
-   gate every push.
-
-3. **Honest defaults.** Missing `layout` resolves to `"page"`,
-   missing `tags/index.html` template no-ops the tag write, missing
-   `main.js` / `sw.js` are debug-logged and skipped instead of
-   aborting the build. The build succeeds for the realistic case
-   where your content tree is mid-evolution.
-
-A few features built on top:
-
-- **Multilingual trees.** `content/<lang>/_posts/...` walks
-  recursively (`walkdir`), the locale prefix is preserved through
-  filename mangling (`with_extension("")`), and the `i18n` feature
-  enables `langweave`-backed translation lookups.
-- **Build-state log fidelity.** The "Successfully generated…" log
-  line fires only *after* the build has truly succeeded — log
-  scrapers (CI, `ssg`) can rely on it as a build-state signal.
-- **Parallel compile.** `FileData` and `PageData` are `Send + Sync`, and
-  since v0.0.12 `compile` renders and writes across cores
-  ([#74](https://github.com/sebastienrousseau/staticdatagen/issues/74)),
-  with output byte-identical. Sites under 24 pages stay on the calling
-  thread, where starting the pool would cost more than it saves.
-
-  Measure it yourself — `cargo bench --bench compile_scaling`:
-
-  | Pages | Path | Median |
-  | ---: | :--- | ---: |
-  | 12 | sequential | 16.1 ms |
-  | 50 | parallel | 57.4 ms |
-  | 200 | parallel | 241.9 ms |
-  | 500 | parallel | 811.5 ms |
-
-  Recorded on an Apple Silicon laptop under a load average of about 6, so
-  read them as an upper bound rather than a best case. What matters is that
-  they are reproducible: the benchmark builds a corpus, compiles it, and
-  **asserts the compile succeeded** — a failed `compile` returns in
-  microseconds and would otherwise be timed as though it were a build.
-
-  Earlier releases quoted "2.83 s to under 0.6 s" here. Nothing in this
-  repository ever reproduced that figure — no benchmark called `compile`
-  at all before 0.0.14 — so they have been replaced with numbers anyone can
-  regenerate.
-
----
-
-## What a build produces
-
-One call to `compile` turns a content directory into a finished site:
-
-| Artefact | From |
-|---|---|
-| `index.html` and one page per document | Markdown + front matter, through `html-generator` |
-| `sitemap.xml`, `news_sitemap.xml` | the page set |
-| `manifest.json` | site metadata, for installability |
-| `humans.txt`, `CNAME`, `robots.txt` | site configuration |
-| tag pages | the `tags` field across all documents |
-| plain-text and JSON views | each page's extracted content |
-
-Two builds of the same content produce byte-identical output on any
-filesystem — see [Determinism](#determinism).
-
-## Determinism
-
-The content walk sorts every directory's entries by name before
-visiting them, and every ordering downstream is total rather than
-insertion-ordered. Without that, entry order follows the filesystem,
-APFS and ext4 disagree, and two builds of the same content differ.
-
-This is not a detail. A downstream project comparing generated files
-byte for byte — a golden-file suite, a checked-in site — depends on it,
-and the failure it prevents is invisible locally: building twice on one
-machine compares two builds on one filesystem, which always agree.
-[ADR-0002](docs/adr/0002-sorted-directory-walk.md) has the history.
-
-## Modules
-
-Top-level public modules, in pipeline order.
-
-| Module | Purpose |
-| :--- | :--- |
-| `compiler` | The orchestrator. `compiler::service::compile` walks `content/`, processes each file, and writes the site. |
-| `generators` | Per-artefact emitters: `cname`, `humans`, `manifest`, `news_sitemap`, `tags`. Each is independently callable. |
-| `models` | Core data types: `FileData`, `PageData`, `CnameData`, `SecurityData`, manifest + validation helpers. |
-| `modules` | Cross-cutting passes: `navigation`, `plaintext`, `postprocessor`, `preprocessor`, `robots`, `security`, JSON-LD output. |
-| `utilities` | Reusable helpers: `backup`, `directory`, `element`, `file`, `security` (path sanitization), `uuid`, `write`. |
-| `locales` (`i18n` feature) | Translation lookups via `langweave`. |
-| `macros` | Boilerplate-reduction macros: `macro_create_directories!`, `macro_cleanup_directories!`, `macro_metadata_option!`, `macro_log_info!`. |
-
----
-
-## Library Usage
-
-<details>
-<summary><b>Compile a site (the common case)</b></summary>
-
-```rust,no_run
-use staticdatagen::compile;
-use std::path::Path;
-
-fn build() -> anyhow::Result<()> {
+    //   - `content/`   Markdown files with YAML, TOML, or JSON front matter
+    //   - `templates/` HTML layout templates (e.g. `page.html`)
+    // Outputs (atomically moved from scratch `build/` to `public/`):
+    //   - `public/index.html`, `public/<page>/index.html`, `public/sitemap.xml`,
+    //     `public/news_sitemap.xml`, `public/rss.xml`, `public/manifest.json`,
+    //     `public/robots.txt`, `public/humans.txt`, `public/security.txt`, `public/CNAME`
     compile(
         Path::new("build"),
         Path::new("content"),
@@ -270,22 +137,152 @@ fn build() -> anyhow::Result<()> {
 }
 ```
 
-`compile()` is idempotent if `content/` and `templates/` are
-unchanged — the final `fs::rename(build_dir → site_path)` is atomic
-on POSIX. The function still returns `anyhow::Result<()>` as of
-v0.0.14; the typed-error work ([#73]) has not landed. It promotes the typed
-[`staticdatagen::Error`](https://docs.rs/staticdatagen/latest/staticdatagen/enum.Error.html)
-to the public surface.
+Pre-flight checklist for `content/`:
 
-[#73]: https://github.com/sebastienrousseau/staticdatagen/issues/73
+- Each `.md` file carries YAML (`---`), TOML (`+++`), or JSON (`{...}`)
+  front matter.
+- Front matter sets at least `title`, `description`, and `permalink`.
+- Optional keys include `layout` (defaults to `"page"`), `author`,
+  `changefreq`, `last_modified`, `tags`, `cname`, `og:image`, and
+  `twitter:image`.
+- Subdirectories are walked recursively in deterministic sorted order;
+  locale trees (`content/fr/`, `content/_posts/de/`) preserve their URL
+  prefix.
 
-</details>
+---
+
+## The staticdatagen ecosystem
+
+`staticdatagen` is the orchestration and structured-data crate in a
+modular family of pure-Rust static-web libraries
+([ADR-0004](docs/adr/0004-family-crates-over-monolith.md)):
+
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| `staticdatagen` | Site compiler and structured-data generators | Turn Markdown + templates into HTML, feeds, sitemaps, manifests, and policy files |
+| `metadata-gen` | YAML, TOML, and JSON front-matter parser and `<meta>` builder | Single-pass metadata extraction, Open Graph, and Twitter Cards |
+| `html-generator` | Markdown-to-HTML renderer | Accessible, SEO-ready HTML body rendering |
+| `staticweaver` | Template rendering engine | Applying `page.html` and custom layouts |
+| `rss-gen` | RSS 2.0 feed builder and validator | Standards-compliant syndication feeds |
+| `sitemap-gen` | XML sitemap builder | Search-engine URL indexing |
+| `oxml` | Zero-`unsafe`, zero-dependency XML toolkit | Underlying XML serialization and parsing |
+| `langweave` | Multilingual translation lookup engine | Optional `i18n` locale helper (`locales` module) |
+| `http-handle` | Lightweight static HTTP preview server | Optional local preview server (`server` feature) |
+| `euxis-commons` | Shared security and path containment primitives | Trusted-root path joining (`commons::path::safe_join`) |
+
+Downstream CLI consumers such as
+[Shokunin (`ssg`)](https://crates.io/crates/ssg) layer a command-line UX
+on top of `staticdatagen`.
+
+---
+
+## Capabilities at a glance
+
+| Area | Capability | Status |
+| :--- | :--- | :--- |
+| Site compilation | End-to-end `compile()` from Markdown + layouts to atomic output directory | Stable |
+| Parallel execution | Automatic `rayon` cross-core compilation at >= 24 pages, sequential below 24 | Stable |
+| Deterministic output | Sorted directory walks (`WalkDir::sort_by_file_name`) and total ordering ([ADR-0002](docs/adr/0002-sorted-directory-walk.md)) | Stable |
+| Feeds & sitemaps | `rss.xml`, `sitemap.xml`, and Google News `news_sitemap.xml` | Stable |
+| Web & policy files | `manifest.json` (PWA), `robots.txt`, `humans.txt`, `security.txt`, and `CNAME` (IDNA) | Stable |
+| Taxonomies & views | Tag aggregation (`tags/index.html`), navigation menus, plain-text and JSON views | Stable |
+| Memory & path safety | `#![forbid(unsafe_code)]`, no non-test `unwrap`/`expect`, `safe_join` containment | Enforced in CI |
+| Internationalisation | Recursive locale trees plus optional `langweave`-backed `locales` module (`i18n`) | Stable |
+
+---
+
+## Ecosystem comparison
+
+`staticdatagen` targets developers embedding static-site and
+structured-data compilation inside a Rust program, rather than end users
+looking for a standalone CLI application.
+
+| Project | Interface | Structured-data emitters | `#![forbid(unsafe_code)]` |
+| :--- | :---: | :---: | :---: |
+| **staticdatagen** | Rust library | HTML, RSS, XML/News sitemaps, PWA manifest, `robots`/`humans`/`security.txt`, `CNAME`, tags | Yes |
+| **Shokunin (`ssg`)** | CLI + library | Built on `staticdatagen` | Yes |
+| **Zola** | CLI binary | HTML, Sass, Atom/RSS, sitemap, search index | No (C/FFI deps) |
+| **Cobalt** | CLI + library | HTML, Liquid, RSS, sitemap | Partial |
+
+See [`docs/COMPARISON.md`](docs/COMPARISON.md) for the evidence and complete matrix.
+
+---
+
+## Benchmarks
+
+`benches/compile_scaling.rs` times `compile()` over synthetic Markdown
+corpora with realistic YAML front matter and asserts `result.is_ok()` on
+every iteration so failed builds cannot skew timings. Corpus file creation
+is excluded via Criterion's `iter_batched`.
+
+| Scenario | Result | Environment |
+| :--- | ---: | :--- |
+| 12 pages (sequential, `< 24` threshold) | 16.1 ms | Apple Silicon laptop, load avg ~6 (`cargo bench --bench compile_scaling`) |
+| 50 pages (parallel, `rayon`) | 57.4 ms | Apple Silicon laptop, load avg ~6 (`cargo bench --bench compile_scaling`) |
+| 200 pages (parallel, `rayon`) | 241.9 ms | Apple Silicon laptop, load avg ~6 (`cargo bench --bench compile_scaling`) |
+| 500 pages (parallel, `rayon`) | 811.5 ms | Apple Silicon laptop, load avg ~6 (`cargo bench --bench compile_scaling`) |
+
+See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
+
+---
+
+## Features
+
+### Public modules
+
+| Module | Purpose |
+| :--- | :--- |
+| `compiler` | Orchestrator (`compiler::service::compile`): directory walk, front matter, rendering, and atomic output |
+| `generators` | Independently callable artefact emitters: `cname`, `humans`, `manifest`, `news_sitemap`, `tags` |
+| `models` | Data contracts and validators: `FileData`, `PageData`, `CnameData`, `ManifestData`, `SecurityData` |
+| `modules` | Cross-cutting passes: `navigation`, `plaintext`, `postprocessor`, `preprocessor`, `robots`, `security`, `json` |
+| `utilities` | Helpers: `backup`, `dates`, `directory`, `element`, `file`, `security` (path containment), `uuid`, `write` |
+| `locales` | Translation lookups via `langweave` (enabled by the `i18n` feature) |
+| `macros` | Declarative helpers: `macro_create_directories!`, `macro_cleanup_directories!`, `macro_metadata_option!`, `macro_log_info!` |
+
+### Cargo feature flags
+
+Every feature combination is dual-licensed under `Apache-2.0 OR MIT` and
+checked in CI by `scripts/check-features.sh`.
+
+| Feature | Default | Pulls in | Behaviour |
+| :--- | :---: | :--- | :--- |
+| `rss` | Yes | none | RSS feed emission flag (currently always compiled in; per-feature gating tracked for a future breaking release) |
+| `sitemap` | Yes | none | Sitemap and News sitemap flag (currently always compiled in) |
+| `i18n` | Yes | `langweave` | Enables the `locales` translation module |
+| `server` | No | `http-handle` | Re-exports `staticdatagen::Server` for local preview hosting |
+| `full` | No | `rss`, `sitemap`, `i18n`, `server` | Enables every optional feature including the preview server |
+| `minimal` | No | none | Reserved minimal profile flag |
+| `async` | No | none | Reserved async profile flag |
+| `serde` | No | none | Reserved flag (`serde` derives are always available) |
+
+---
+
+## Configuration
+
+`compile(build_dir, content_dir, site_dir, template_dir)` is driven by
+four directory paths and per-page front matter:
+
+| Front-matter key | Type | Purpose |
+| :--- | :--- | :--- |
+| `title` | string | Page `<title>`, Open Graph, Twitter Card, and RSS item title |
+| `description` | string | Meta description, RSS item summary, and JSON-LD description |
+| `permalink` | URL | Canonical URL used across `<link rel="canonical">`, sitemap, RSS, and `robots.txt` |
+| `layout` | string | Template stem under `templates/` (without `.html`; defaults to `"page"`) |
+| `author` | string | RSS `<author>`, `humans.txt`, and JSON-LD `author` |
+| `changefreq` | string | Sitemap `<changefreq>` hint |
+| `last_modified` | RFC 3339 / RFC 2822 | Sitemap `<lastmod>` and News sitemap timestamp |
+| `tags` | comma-separated | Aggregated into `tags/index.html` with HTML-escaped attributes |
+| `og:image`, `twitter:image` | URL | Social preview card images |
+| `cname` | hostname | Validated (RFC 5891 IDNA) and emitted to `CNAME` |
+| `news_genres`, `news_keywords`, `news_publication_date` | strings | Google News sitemap metadata |
 
 <details>
-<summary><b>Error handling</b></summary>
+<summary><b>Error handling and downcasting</b></summary>
 
-The internal `Error` enum is exported; today `compile()` returns
-`anyhow::Result<()>` so downcasting is the access path.
+`compile()` currently returns `anyhow::Result<()>`; downcast to inspect
+typed [`staticdatagen::Error`](https://docs.rs/staticdatagen/latest/staticdatagen/enum.Error.html)
+variants:
 
 ```rust,no_run
 use staticdatagen::{compile, Error};
@@ -302,12 +299,8 @@ fn main() {
     match result {
         Ok(()) => println!("Site built."),
         Err(e) => match e.downcast_ref::<Error>() {
-            Some(Error::Io { context, .. }) => {
-                eprintln!("I/O failed: {context}");
-            }
-            Some(Error::Template(msg)) => {
-                eprintln!("Template error: {msg}");
-            }
+            Some(Error::Io { context, .. }) => eprintln!("I/O failed: {context}"),
+            Some(Error::Template(msg)) => eprintln!("Template error: {msg}"),
             Some(Error::ContentProcessing { message, .. }) => {
                 eprintln!("Content error: {message}");
             }
@@ -322,64 +315,34 @@ fn main() {
 </details>
 
 <details>
-<summary><b>Build a typed error</b></summary>
+<summary><b>Constructing typed errors, UUIDs, and reading <code>VERSION</code></b></summary>
 
 ```rust
-use staticdatagen::{Error, ErrorSeverity};
+use staticdatagen::{generate_unique_string, Error, ErrorSeverity, VERSION};
 
 let err = Error::content_processing_builder()
-    .message("Invalid frontmatter")
+    .message("Invalid front matter")
     .context("expected key `title`")
     .severity(ErrorSeverity::Error)
     .build();
-
 assert!(matches!(err, Error::ContentProcessing { .. }));
-```
-
-The matching `IoErrorBuilder` mirrors the pattern for
-[`Error::Io`](https://docs.rs/staticdatagen/latest/staticdatagen/enum.Error.html#variant.Io)
-with `.source`, `.operation`, `.path`, and `.context` setters.
-
-</details>
-
-<details>
-<summary><b>Unique identifiers</b></summary>
-
-```rust
-use staticdatagen::generate_unique_string;
 
 let id_a = generate_unique_string();
 let id_b = generate_unique_string();
-
-// UUID v4: 36 characters with hyphens.
 assert_eq!(id_a.len(), 36);
 assert_ne!(id_a, id_b);
+assert!(!VERSION.is_empty());
 ```
 
 </details>
 
 <details>
-<summary><b>Version constant</b></summary>
-
-```rust
-// VERSION is sourced from CARGO_PKG_VERSION at build time.
-println!("staticdatagen {}", staticdatagen::VERSION);
-```
-
-</details>
-
-<details>
-<summary><b>Serve the built site (<code>server</code> feature)</b></summary>
+<summary><b>Serving a built site (<code>server</code> feature)</b></summary>
 
 ```rust,ignore
-# // Requires the `server` feature.
 use staticdatagen::Server;
 use std::path::Path;
 
-// Re-exported from `http_handle` — see that crate's docs for the
-// full configuration surface. It was AGPL-3.0-only until 0.0.7 and is
-// now Apache-2.0 OR MIT, so the `axum` replacement (#83) is no longer
-// needed for licence reasons. Behind the optional `server` feature.
 let _server = Server::new("127.0.0.1:3000", Path::new("public"));
 ```
 
@@ -387,39 +350,12 @@ let _server = Server::new("127.0.0.1:3000", Path::new("public"));
 
 ---
 
-## Configuration
-
-`compile()` takes four paths; everything else is driven by per-page
-YAML frontmatter. The recognised keys (parsed by `metadata-gen`)
-include:
-
-| Key | Type | Purpose |
-| :--- | :--- | :--- |
-| `title` | string | Page `<title>`, Open Graph, RSS item title. |
-| `description` | string | Meta description, RSS item, JSON-LD. |
-| `permalink` | URL | Canonical URL, used by sitemap, RSS, manifest. |
-| `layout` | string | Template name (without `.html`). Defaults to `"page"` when absent. |
-| `author` | string | RSS `<author>`, JSON-LD `author`. |
-| `changefreq` | string | sitemap `<changefreq>`. |
-| `last_modified` | RFC 3339 / RFC 2822 date | sitemap `<lastmod>`, news-sitemap. |
-| `tags` | comma-separated | Tag aggregation into `tags/index.html`. |
-| `og:image`, `twitter:image` | URL | Social cards. |
-| `cname` | hostname | Written to `CNAME`. |
-| `news_genres`, `news_keywords`, `news_publication_date` | strings | News sitemap fields. |
-
-Files emitted to the site root: `index.html`, `manifest.json`,
-`robots.txt`, `humans.txt`, `security.txt`, `sitemap.xml`,
-`news-sitemap.xml`, `rss.xml`, `CNAME`. Non-index pages land at
-`<page>/index.html`.
-
----
-
 ## Examples
 
-25 runnable examples ship under `examples/`. Each one is built and
-linted in CI.
+25 runnable examples live under [`examples/`](examples/) and are built and
+executed on every push in CI (`make examples`):
 
-| Surface | Example | Run with |
+| Surface | Example | Command |
 | :--- | :--- | :--- |
 | End-to-end | `service_example.rs` | `cargo run --example service_example` |
 | End-to-end | `compiler_example.rs` | `cargo run --example compiler_example` |
@@ -447,138 +383,106 @@ linted in CI.
 | i18n | `locales_de_example.rs` | `cargo run --example locales_de_example --features i18n` |
 | i18n | `locales_fr_example.rs` | `cargo run --example locales_fr_example --features i18n` |
 
-A narrative *learn → integrate → extend* ladder lands in v0.0.15
-([#98](https://github.com/sebastienrousseau/staticdatagen/issues/98)).
-
 ---
 
 ## When not to use staticdatagen
 
-- **You want a full SSG, not the structured-data layer.** Reach for
+- **You want a standalone CLI static site generator with themes and Sass:**
+  use [Shokunin (`ssg`)](https://crates.io/crates/ssg),
   [Zola](https://www.getzola.org/), [Cobalt](https://cobalt-org.github.io/),
-  or [Hugo](https://gohugo.io/). `staticdatagen` is the library that
-  emits the parts a search engine, RSS reader, or LLM crawler reads —
-  it does not ship a CLI, theme system, or asset pipeline.
-- **You need a non-Rust runtime today.** WASI 0.2 Component Model
-  distribution was slated for v0.0.14 and has not landed
-  ([#90](https://github.com/sebastienrousseau/staticdatagen/issues/90));
-  Python / Node FFIs in v0.0.15
-  ([#96](https://github.com/sebastienrousseau/staticdatagen/issues/96),
-  [#97](https://github.com/sebastienrousseau/staticdatagen/issues/97)).
-- **You need true incremental rebuilds.** the compiler still rebuilds
-  every file. The content-hash incremental cache was slated for v0.0.13
-  and has not landed
-  ([#87](https://github.com/sebastienrousseau/staticdatagen/issues/87),
-  closes long-standing
-  [#36](https://github.com/sebastienrousseau/staticdatagen/issues/36)).
+  or [Hugo](https://gohugo.io/). `staticdatagen` is a Rust library crate
+  and ships no CLI binary or CSS/JS bundler.
+- **You need non-Rust language bindings today:** Python, Node.js, and
+  WASI Component Model bindings are not published yet.
+- **You need sub-page incremental caching:** `compile()` currently
+  re-renders the full content directory on each invocation (parallelised
+  across cores via `rayon` at >= 24 pages).
 
 ---
-
-## Stability guarantees
-
-- **Versioning.** [SemVer](https://semver.org), with the pre-1.0 posture
-  that the patch number is the breaking axis during `0.0.x`. Releases
-  increment by `+0.0.1` and every breaking change is called out in
-  [`CHANGELOG.md`](CHANGELOG.md).
-- **Output stability.** What a build produces is part of the API: a
-  change to the HTML emitted for given content, to an artefact's shape,
-  or to the order of anything generated is treated as breaking even when
-  no Rust signature moves.
-- **Determinism** is a guarantee, not a tolerance. Two builds of the
-  same content are byte-identical on any platform; anything else is a
-  bug.
-- **Deprecations** live for at least two releases with a `#[deprecated]`
-  note naming the replacement before removal.
-- **Version-bearing files** are checked against the manifest by
-  `scripts/verify-release-versions.sh` before a tag exists.
-
-For what a release actually contained, read [`CHANGELOG.md`](CHANGELOG.md),
-which is written after the fact rather than in advance.
-
-## Minimum-toolchain policy
-
-The floor is **Rust 1.89.0**, declared as `rust-version` in
-`Cargo.toml` so Cargo refuses older toolchains with a clear message.
-
-- **When it may rise:** only on a release, never silently, and always
-  with the reason in the changelog entry.
-- **Why it is where it is:** the floor follows the highest requirement
-  in the dependency graph, not an aspiration.
-- **What is verified:** CI builds and tests on stable across Linux,
-  macOS and Windows.
-
-No claim is made about distro-LTS toolchains. Making one would require a
-table mapping current distro versions to this floor, and an
-aspirational claim there is worse than none.
 
 ## Development
 
 ```bash
 git clone https://github.com/sebastienrousseau/staticdatagen.git
 cd staticdatagen
-make                  # fmt + clippy + test (see Makefile)
-cargo build           # debug build
-cargo test            # 754 lib + 61 doc tests + 18 integration tests
-cargo clippy          # -D warnings is enforced
-cargo bench           # Criterion benches under benches/
+make verify     # single gate: fmt, clippy, test, doc, lint, readme, links, complexity, deps, versions, features, fuzz-replay, deny, vet, audit
+make coverage   # 98% line coverage gate (nightly + cargo-llvm-cov)
+make miri       # Miri undefined-behaviour checks (nightly)
+make demo       # re-render .github/demo.gif from .github/demo.tape
 ```
 
-CI runs on every push:
-
-- **Build matrix**: stable, beta, nightly, MSRV (1.89.0) on Linux,
-  macOS, and Windows.
-- **Miri**: `cargo miri test models -- --skip proptest`,
-  `cargo miri test utilities::element`, `utilities::uuid`, `locales`,
-  `macros::directory`, `macros::custom`.
-- **Coverage**: `cargo llvm-cov` reported to Codecov.
-- **Supply chain**: `cargo audit`, `cargo deny`, and `cargo vet
-  --locked` against `supply-chain/`, with a ratchet that lets the
-  exemption count shrink but never grow.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for signed-commit setup and
-PR guidelines.
+CI enforces every local check across [`ci.yml`](.github/workflows/ci.yml),
+[`quality.yml`](.github/workflows/quality.yml),
+[`fuzz.yml`](.github/workflows/fuzz.yml), and
+[`scorecard.yml`](.github/workflows/scorecard.yml). See
+[`DEVELOPMENT.md`](DEVELOPMENT.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md)
+for toolchain details and commit-signing setup.
 
 ---
 
 ## Security
 
-- **`#![forbid(unsafe_code)]`** at the crate root. Verified on every
-  push.
-- **`#![deny(clippy::unwrap_used, clippy::expect_used)]`** for
-  non-test code. Library code paths cannot panic on `unwrap`.
-- **Property tests** under `proptest-regressions/` cover the path
-  sanitization surface (`utilities::security`).
-- **Audit cadence.** `deny.toml` records a quarterly review schedule
-  (next: 2027-01-09) and lists every transitive exemption with a
-  justification.
-- **Vulnerability disclosure.** See [SECURITY.md](.github/SECURITY.md).
-- **SBOM** publication was slated for v0.0.11 and has not landed
-  ([#77](https://github.com/sebastienrousseau/staticdatagen/issues/77));
-  Kani proofs in v0.0.15
-  ([#94](https://github.com/sebastienrousseau/staticdatagen/issues/94)).
+- **Memory safety:** `#![forbid(unsafe_code)]` at the crate root
+  ([ADR-0001](docs/adr/0001-zero-unsafe-policy.md)), verified by Miri on
+  every push.
+- **Panic discipline:** `#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]`
+  forbids `unwrap` and `expect` in library code.
+- **Path containment & HTML escaping:** every untrusted output path is
+  checked against its root via `euxis-commons::path::safe_join`
+  ([ADR-0003](docs/adr/0003-path-sanitisation-boundary.md)), and generated
+  navigation/tag attributes escape `&`, `<`, `>`, `"`, and `'`.
+- **Continuous fuzzing:** three libFuzzer targets (`fuzz_markdown`,
+  `fuzz_html`, `fuzz_path`) run under ClusterFuzzLite on pull requests and
+  replay committed seed and regression corpora on every push.
+- **Supply chain:** blocking `cargo audit`, `cargo deny`, `cargo vet --locked`
+  with a ratcheted exemption floor, `scripts/dependency-gate.py`,
+  SHA-pinned CI actions, signed commits, signed tags verified against
+  [`KEYS.asc`](KEYS.asc), and REUSE 3.3 licensing.
+
+Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ---
 
 ## Documentation
 
-- API reference: <https://docs.rs/staticdatagen>
-- Crate page: <https://crates.io/crates/staticdatagen>
-- Project site: <https://staticdatagen.com>
+- API reference (docs.rs): <https://docs.rs/staticdatagen>
+- Crate registry (crates.io): <https://crates.io/crates/staticdatagen>
+- Developer guide: [`DEVELOPMENT.md`](DEVELOPMENT.md)
+- Architecture guide: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- Engineering policies (MSRV, SemVer, output stability): [`docs/POLICIES.md`](docs/POLICIES.md)
+- Dependency inventory: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
+- Ecosystem comparison: [`docs/COMPARISON.md`](docs/COMPARISON.md)
+- Benchmarks: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
+- Migration guide: [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- Architecture Decision Records: [`docs/adr/README.md`](docs/adr/README.md)
+- Implementation plan: [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
-- Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- Security policy: [`.github/SECURITY.md`](.github/SECURITY.md)
-- Authors: [`AUTHORS.md`](AUTHORS.md)
 
 ---
 
-**THE ARCHITECT** ᴫ [Sebastien Rousseau](https://sebastienrousseau.com)
-**THE ENGINE** ᵞ [EUXIS](https://euxis.co) ᴫ Enterprise Unified Execution Intelligence System
+## Stability guarantees
+
+- **Versioning:** [SemVer 2.0.0](https://semver.org/), incrementing
+  strictly by `+0.0.1` (`0.0.34` -> `0.0.35`, reaching `0.1.0` only after
+  `0.0.999`). During `0.0.x`, breaking changes are permitted on patch
+  increments, checked via `cargo-semver-checks`, and called out in
+  [`CHANGELOG.md`](CHANGELOG.md).
+- **Output stability:** generated HTML, XML feeds, sitemaps, manifests,
+  and ordering are part of the contract. Any change to what a build emits
+  for identical content is treated as breaking even when no Rust signature
+  moves.
+- **Determinism:** two builds of the same inputs produce byte-identical
+  output across platforms and filesystems; divergence is treated as a bug.
+- **Deprecations:** deprecated items carry `#[deprecated]` naming their
+  replacement and remain functional for at least two releases and 90 days
+  before removal.
+- **Minimum toolchain discipline:** MSRV (`1.89.0`) only rises in a
+  documented release entry, never silently; see
+  [`docs/POLICIES.md`](docs/POLICIES.md).
 
 ---
 
 ## License
 
-Dual-licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-or [MIT](https://opensource.org/licenses/MIT), at your option.
-
-<p align="right"><a href="#staticdatagen">Back to Top</a></p>
+Dual-licensed under [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT License](LICENSE-MIT), at your option.

@@ -160,7 +160,7 @@ for f in snippet_files:
     rel = str(f.relative_to(root))
     # Release notes and decision records quote the versions of their
     # own day; they are history, not install instructions.
-    if not f.is_file() or "release-notes" in rel or "/adr/" in rel:
+    if not f.is_file() or "release-notes" in rel or "/releases/" in rel or "/adr/" in rel:
         continue
     stale = set()
     for line in f.read_text(encoding="utf-8").splitlines():
