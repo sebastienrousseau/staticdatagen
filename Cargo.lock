@@ -546,9 +546,6 @@ name = "deranged"
 version = "0.5.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7cd812cc2bc1d69d4764bd80df88b4317eaef9e773c75226407d9bc0876b211c"
-dependencies = [
- "serde_core",
-]
 
 [[package]]
 name = "derive_more"
@@ -611,13 +608,11 @@ dependencies = [
 
 [[package]]
 name = "dtt"
-version = "0.0.11"
+version = "0.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3ad961df245c82bc67098f5bd69640d3194a081df8f0f5df1f017db4a05292a"
+checksum = "e3e6ee3a3cc70e206db45d0ed5b6c49a00ffc8ddcdcb0603e5ce30a72a499bb2"
 dependencies = [
  "pastey",
- "serde",
- "serde_json",
  "thiserror",
  "time",
  "version_check",
@@ -684,15 +679,6 @@ checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
  "windows-sys",
-]
-
-[[package]]
-name = "euxis-commons"
-version = "0.0.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5cc1cf9c4720703ea04d9eb4a191ac8e43b597805742e102fb7eaa4d9c3f5b27"
-dependencies = [
- "thiserror",
 ]
 
 [[package]]
@@ -913,7 +899,7 @@ checksum = "ee6c2e72019d2b5a0ddf9657a6a2de3a72cec99c961f185caf3949e14f43d04f"
 dependencies = [
  "crossbeam-channel",
  "ctrlc",
- "euxis-commons 0.0.9",
+ "euxis-commons",
  "log",
  "memchr",
  "regex",
@@ -1209,13 +1195,13 @@ dependencies = [
 
 [[package]]
 name = "metadata-gen"
-version = "0.0.11"
+version = "0.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5a64c66c5f31763911f01695cd734ad377164bcf64bf079b57114e0d8e427c8"
+checksum = "50923716be9c7ace16d1c7209ce8e2a44bd255eb6559d6423c6aaa3eb53a0967"
 dependencies = [
  "memchr",
  "noyalib 0.0.64",
- "oxml 0.0.13",
+ "oxml",
  "serde",
  "serde_json",
  "thiserror",
@@ -1329,15 +1315,9 @@ checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
 
 [[package]]
 name = "oxml"
-version = "0.0.13"
+version = "0.0.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "396a52ae51fc990e11a3333ec3ed6e218cfc9135595ff687e048d4643a48d1f1"
-
-[[package]]
-name = "oxml"
-version = "0.0.20"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2429b64d21ffe48004e3ae90a8ce12f60074f05479f11c58d6c513a6678ef104"
+checksum = "c61e49ad1fb6877933fe58c7d0dc9eef570fb644594566a875946acb7512806d"
 
 [[package]]
 name = "page_size"
@@ -1666,12 +1646,12 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "rss-gen"
-version = "0.0.13"
+version = "0.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0250405e85786ea4a054a5fb7883f63183d8fe4e2a95d762eab80dcfe264e79"
+checksum = "5217bc817f9d5b0733332c84489e203e2dfff26a20d6cde423f89c60bbd5102b"
 dependencies = [
  "log",
- "oxml 0.0.13",
+ "oxml",
  "serde",
  "thiserror",
  "time",
@@ -1779,9 +1759,9 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -1789,18 +1769,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1858,20 +1838,18 @@ checksum = "8ee5873ec9cce0195efcb7a4e9507a04cd49aec9c83d0389df45b1ef7ba2e649"
 
 [[package]]
 name = "sitemap-gen"
-version = "0.0.7"
+version = "0.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "edd9eddd7409cf1da02b6dbe4ea57185be5e5a26be8b639fe50aa907d1b858e0"
+checksum = "d8d0bf3b92b4e37b4bb35df98da29075fbf106cc596ccd3ae9eff1efd71a4ef4"
 dependencies = [
  "clap",
  "dtt",
  "env_logger",
- "euxis-commons 0.0.2",
  "indicatif",
  "log",
- "oxml 0.0.13",
+ "oxml",
  "regex",
  "thiserror",
- "time",
  "url",
  "version_check",
 ]
@@ -1901,14 +1879,14 @@ dependencies = [
  "anyhow",
  "comrak 1.3.0",
  "criterion",
- "euxis-commons 0.0.9",
+ "euxis-commons",
  "html-generator",
  "http-handle",
  "idna",
  "langweave",
  "log",
  "metadata-gen",
- "oxml 0.0.20",
+ "oxml",
  "proptest",
  "rayon",
  "regex",
@@ -1940,7 +1918,7 @@ version = "0.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "615cf60ae37868ac53c617efa09d04104df7cb4e81f2a6810f6a19e82f7aa6b3"
 dependencies = [
- "euxis-commons 0.0.9",
+ "euxis-commons",
  "fnv",
  "thiserror",
 ]

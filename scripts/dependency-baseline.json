@@ -126,6 +126,7 @@
     "itertools",
     "itoa",
     "jiff",
+    "jiff-core",
     "jiff-static",
     "jobserver",
     "js-sys",
@@ -247,6 +248,7 @@
     "utf-8",
     "utf8_iter",
     "utf8parse",
+    "utf_types",
     "uuid",
     "version_check",
     "wait-timeout",
@@ -278,6 +280,7 @@
     "zerotrie",
     "zerovec",
     "zerovec-derive",
+    "zlib-rs",
     "zmij"
   ],
   "images": [

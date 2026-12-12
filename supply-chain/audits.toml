@@ -73,6 +73,12 @@ criteria = "safe-to-deploy"
 delta = "1.0.0 -> 1.1.0"
 notes = "Full source diff read (270 lines across src/lib.rs, src/tests.rs, and Cargo.toml): adds non-public Warning enum for unmatched braces and includes LICENSE-APACHE and LICENSE-MIT; zero unsafe, build.rs, or I/O."
 
+[[audits.dtt]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.0.15"
+notes = "Same-author crate (sebastienrousseau/dtt)."
+
 [[audits.euxis-commons]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -162,6 +168,12 @@ criteria = "safe-to-deploy"
 version = "0.0.9"
 notes = "Same-author crate (sebastienrousseau/metadata-gen). #![forbid(unsafe_code)]; replaces quick-xml with oxml 0.0.13 and bumps noyalib to 0.0.58; no network or process access."
 
+[[audits.metadata-gen]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.9 -> 0.0.12"
+notes = "Same-author crate (sebastienrousseau/metadata-gen)."
+
 [[audits.noyalib]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -173,6 +185,12 @@ who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.13"
 notes = "Same-author crate (sebastienrousseau/xmlschema). #![forbid(unsafe_code)]; zero external dependencies; no build.rs, proc-macro, network, filesystem, process, or environment access."
+
+[[audits.oxml]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.13 -> 0.0.22"
+notes = "Same-author crate (sebastienrousseau/oxml). Fixes RUSTSEC-2026-0672."
 
 [[audits.phf]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -246,6 +264,12 @@ criteria = "safe-to-deploy"
 version = "0.0.13"
 notes = "Same-author crate (sebastienrousseau/rssgen). #![forbid(unsafe_code)]; replaces quick-xml and xml-rs with oxml 0.0.13; no build.rs, proc-macro, network, or process access."
 
+[[audits.rss-gen]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.13 -> 0.0.15"
+notes = "Same-author crate (sebastienrousseau/rssgen)."
+
 [[audits.scraper]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -281,6 +305,12 @@ who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.7"
 notes = "Same-author crate (sebastienrousseau/sitemap-gen). #![forbid(unsafe_code)]; replaces quick-xml with oxml 0.0.13; no build.rs, proc-macro, network, or process access."
+
+[[audits.sitemap-gen]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.7 -> 0.0.9"
+notes = "Same-author crate (sebastienrousseau/sitemap-gen)."
 
 [[audits.staticweaver]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
