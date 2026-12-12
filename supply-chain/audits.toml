@@ -73,6 +73,12 @@ criteria = "safe-to-deploy"
 delta = "1.0.0 -> 1.1.0"
 notes = "Full source diff read (270 lines across src/lib.rs, src/tests.rs, and Cargo.toml): adds non-public Warning enum for unmatched braces and includes LICENSE-APACHE and LICENSE-MIT; zero unsafe, build.rs, or I/O."
 
+[[audits.dtt]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.0.15"
+notes = "Same-author crate (sebastienrousseau/dtt)."
+
 [[audits.euxis-commons]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -156,23 +162,11 @@ criteria = "safe-to-deploy"
 version = "0.1.9"
 notes = "Read all non-test source (lib.rs, search.rs, bitset.rs, swar, vector). Unsafe: get_unchecked(scan_offset..) relying on scan_offset <= len, kept by advance_to clamping and the scan contracts; a private union KernelStorage read only through function-pointer tables built from the same kernel type; assert_unchecked hints on returned indices and counts, checked by hand for every tail path; a ZST fearless_simd token rebuilt with transmute_copy (const-asserted size 0, align 1) inside function pointers reachable only after scan_ops received a real token. Relies on fearless_simd masks being 0 or -1 and on to_bitmask width, both checked per backend. No build.rs, no I/O."
 
-[[audits.dtt]]
-who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
-criteria = "safe-to-deploy"
-version = "0.0.15"
-notes = "Same-author crate (sebastienrousseau/dtt)."
-
 [[audits.metadata-gen]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.9"
 notes = "Same-author crate (sebastienrousseau/metadata-gen). #![forbid(unsafe_code)]; replaces quick-xml with oxml 0.0.13 and bumps noyalib to 0.0.58; no network or process access."
-
-[[audits.noyalib]]
-who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
-criteria = "safe-to-deploy"
-version = "0.0.58"
-notes = "Same-author crate (sebastienrousseau/noyalib). #![forbid(unsafe_code)]; pure-Rust YAML 1.2.2 parser with DoS budgets; no build.rs, proc-macro, network, or process access."
 
 [[audits.metadata-gen]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -180,11 +174,23 @@ criteria = "safe-to-deploy"
 delta = "0.0.9 -> 0.0.12"
 notes = "Same-author crate (sebastienrousseau/metadata-gen)."
 
+[[audits.noyalib]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.0.58"
+notes = "Same-author crate (sebastienrousseau/noyalib). #![forbid(unsafe_code)]; pure-Rust YAML 1.2.2 parser with DoS budgets; no build.rs, proc-macro, network, or process access."
+
 [[audits.oxml]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.13"
 notes = "Same-author crate (sebastienrousseau/xmlschema). #![forbid(unsafe_code)]; zero external dependencies; no build.rs, proc-macro, network, filesystem, process, or environment access."
+
+[[audits.oxml]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.13 -> 0.0.22"
+notes = "Same-author crate (sebastienrousseau/oxml). Fixes RUSTSEC-2026-0672."
 
 [[audits.phf]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -252,17 +258,17 @@ criteria = "safe-to-run"
 delta = "0.4.0 -> 0.5.0"
 notes = "Port to rand_core 0.10 traits; generator arithmetic unchanged. No unsafe, I/O or build script."
 
-[[audits.oxml]]
-who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
-criteria = "safe-to-deploy"
-delta = "0.0.13 -> 0.0.22"
-notes = "Same-author crate (sebastienrousseau/oxml). Fixes RUSTSEC-2026-0672."
-
 [[audits.rss-gen]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.13"
 notes = "Same-author crate (sebastienrousseau/rssgen). #![forbid(unsafe_code)]; replaces quick-xml and xml-rs with oxml 0.0.13; no build.rs, proc-macro, network, or process access."
+
+[[audits.rss-gen]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.13 -> 0.0.15"
+notes = "Same-author crate (sebastienrousseau/rssgen)."
 
 [[audits.scraper]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -294,17 +300,17 @@ criteria = "safe-to-deploy"
 delta = "0.4.3 -> 0.5.0"
 notes = "Delta 0.4.3 -> 0.5.0 (lib.rs): edition 2024 explicit unsafe blocks inside existing unsafe fns and unsafe extern C under non-default gecko_refcount_logging; mark_as_intentionally_leaked stores STATIC_REFCOUNT; no build.rs, no I/O."
 
-[[audits.rss-gen]]
-who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
-criteria = "safe-to-deploy"
-delta = "0.0.13 -> 0.0.15"
-notes = "Same-author crate (sebastienrousseau/rssgen)."
-
 [[audits.sitemap-gen]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.7"
 notes = "Same-author crate (sebastienrousseau/sitemap-gen). #![forbid(unsafe_code)]; replaces quick-xml with oxml 0.0.13; no build.rs, proc-macro, network, or process access."
+
+[[audits.sitemap-gen]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.7 -> 0.0.9"
+notes = "Same-author crate (sebastienrousseau/sitemap-gen)."
 
 [[audits.staticweaver]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -367,12 +373,6 @@ user-id = 3618 # David Tolnay (dtolnay)
 start = "2019-10-05"
 end = "2027-12-01"
 notes = "Maintainer's trust decision (2026-12-01): publisher dtolnay."
-
-[[audits.sitemap-gen]]
-who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
-criteria = "safe-to-deploy"
-delta = "0.0.7 -> 0.0.9"
-notes = "Same-author crate (sebastienrousseau/sitemap-gen)."
 
 [[trusted.dtt]]
 criteria = "safe-to-deploy"
