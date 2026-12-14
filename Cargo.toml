@@ -133,7 +133,7 @@ euxis-commons = { version = "0.0.9", default-features = false, features = ["path
 langweave = { version = "0.0.4", optional = true }
 metadata-gen = { version = "0.0.12", default-features = false, features = ["std", "yaml", "toml", "json", "html"] }
 regex = "1.12"
-walkdir = "2.5"                             # Recursive directory walk for nested-locale `_posts/<lang>/` trees
+walkdir = "3.0"                             # Recursive directory walk for nested-locale `_posts/<lang>/` trees
 rss-gen = "0.0.15"
 sitemap-gen = "0.0.9"
 staticweaver = "0.0.10"
