@@ -111,21 +111,19 @@ pub fn add(path: &Path) -> io::Result<Vec<FileData>> {
 }
 
 pub(crate) fn collect_sorted_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(read_dir) = fs::read_dir(dir) else {
-        return;
-    };
-    let mut entries: Vec<fs::DirEntry> =
-        read_dir.filter_map(Result::ok).collect();
-    entries.sort_by_key(fs::DirEntry::file_name);
-    for entry in entries {
-        let p = entry.path();
-        let Ok(meta) = fs::metadata(&p) else {
-            continue;
-        };
-        if meta.is_dir() {
-            collect_sorted_files(&p, out);
-        } else if meta.is_file() {
-            out.push(p);
+    if let Ok(read_dir) = fs::read_dir(dir) {
+        let mut entries: Vec<fs::DirEntry> =
+            read_dir.filter_map(Result::ok).collect();
+        entries.sort_by_key(fs::DirEntry::file_name);
+        for entry in entries {
+            let p = entry.path();
+            if let Ok(meta) = fs::metadata(&p) {
+                if meta.is_dir() {
+                    collect_sorted_files(&p, out);
+                } else if meta.is_file() {
+                    out.push(p);
+                }
+            }
         }
     }
 }
@@ -482,6 +480,30 @@ mod tests {
 
         assert_eq!(files.len(), 1);
         assert_eq!(files[0].name, "a/b/c/buried.md");
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_add_skips_dangling_symlinks_and_missing_dirs(
+    ) -> io::Result<()> {
+        let dir = tempdir()?;
+        let valid = dir.path().join("valid.md");
+        File::create(&valid)?.write_all(b"ok")?;
+        std::os::unix::fs::symlink(
+            dir.path().join("missing-target.md"),
+            dir.path().join("dangling.md"),
+        )?;
+        let mut none = Vec::new();
+        super::collect_sorted_files(
+            &dir.path().join("no-such-subdir"),
+            &mut none,
+        );
+        assert!(none.is_empty());
+
+        let files = add(dir.path())?;
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].name, "valid.md");
         Ok(())
     }
 }
