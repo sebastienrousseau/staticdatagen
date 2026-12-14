@@ -3,8 +3,10 @@
 
 use crate::models::data::FileData;
 use log::warn;
-use std::{fs, io, path::Path};
-use walkdir::WalkDir;
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+};
 
 /// Maximum file size in bytes (10 MiB).
 const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
@@ -49,19 +51,12 @@ pub fn add(path: &Path) -> io::Result<Vec<FileData>> {
     // under each tag on `/tags/index.html`. The tag keys were already
     // sorted; the pages within a tag inherited this walk.
     //
-    // `sort_by_file_name` orders siblings within each directory and keeps
-    // the traversal depth-first, so the result is a total order over the
-    // tree rather than merely a shuffled one.
-    for entry in WalkDir::new(path)
-        .sort_by_file_name()
-        .into_iter()
-        .filter_map(Result::ok)
-    {
-        if !entry.file_type().is_file() {
-            continue;
-        }
-        let abs = entry.path();
-        let rel = abs.strip_prefix(path).unwrap_or(abs);
+    // Depth-first traversal with siblings sorted by file name so the
+    // returned order is identical across APFS, ext4, and NTFS.
+    let mut paths = Vec::new();
+    collect_sorted_files(path, &mut paths);
+    for abs in &paths {
+        let rel = abs.strip_prefix(path).unwrap_or(abs.as_path());
         // Use forward slashes regardless of platform — these names
         // become URL path components downstream.
         let file_name = rel
@@ -113,6 +108,24 @@ pub fn add(path: &Path) -> io::Result<Vec<FileData>> {
         });
     }
     Ok(out)
+}
+
+pub(crate) fn collect_sorted_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    if let Ok(read_dir) = fs::read_dir(dir) {
+        let mut entries: Vec<fs::DirEntry> =
+            read_dir.filter_map(Result::ok).collect();
+        entries.sort_by_key(fs::DirEntry::file_name);
+        for entry in entries {
+            let p = entry.path();
+            if let Ok(meta) = fs::metadata(&p) {
+                if meta.is_dir() {
+                    collect_sorted_files(&p, out);
+                } else if meta.is_file() {
+                    out.push(p);
+                }
+            }
+        }
+    }
 }
 
 fn escape_xml_text(content: &str) -> String {
@@ -467,6 +480,30 @@ mod tests {
 
         assert_eq!(files.len(), 1);
         assert_eq!(files[0].name, "a/b/c/buried.md");
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_add_skips_dangling_symlinks_and_missing_dirs(
+    ) -> io::Result<()> {
+        let dir = tempdir()?;
+        let valid = dir.path().join("valid.md");
+        File::create(&valid)?.write_all(b"ok")?;
+        std::os::unix::fs::symlink(
+            dir.path().join("missing-target.md"),
+            dir.path().join("dangling.md"),
+        )?;
+        let mut none = Vec::new();
+        super::collect_sorted_files(
+            &dir.path().join("no-such-subdir"),
+            &mut none,
+        );
+        assert!(none.is_empty());
+
+        let files = add(dir.path())?;
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].name, "valid.md");
         Ok(())
     }
 }

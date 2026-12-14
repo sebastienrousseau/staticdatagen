@@ -104,12 +104,25 @@ fn compile_page(body: &str) -> String {
     read_page(site.path())
 }
 
+fn collect_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
+    if let Ok(rd) = fs::read_dir(dir) {
+        for entry in rd.flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                collect_files(&p, out);
+            } else if p.is_file() {
+                out.push(p);
+            }
+        }
+    }
+}
+
 /// The one `index.html` the page compiled to.
 fn read_page(site: &Path) -> String {
-    let page = walkdir::WalkDir::new(site)
+    let mut files = Vec::new();
+    collect_files(site, &mut files);
+    let page = files
         .into_iter()
-        .filter_map(Result::ok)
-        .map(walkdir::DirEntry::into_path)
         .find(|p| {
             p.file_name().is_some_and(|n| n == "index.html")
                 && p.to_string_lossy().contains("page")

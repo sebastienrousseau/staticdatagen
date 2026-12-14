@@ -1462,7 +1462,6 @@ dependencies = [
  "time",
  "url",
  "uuid",
- "walkdir",
 ]
 
 [[package]]
