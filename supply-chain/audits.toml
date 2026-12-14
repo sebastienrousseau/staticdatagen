@@ -374,6 +374,13 @@ start = "2019-10-05"
 end = "2027-12-01"
 notes = "Maintainer's trust decision (2026-12-01): publisher dtolnay."
 
+[[trusted.comrak]]
+criteria = "safe-to-deploy"
+user-id = 6356 # Asherah Connor (kivikakk)
+start = "2019-02-24"
+end = "2027-11-25"
+notes = "Maintainer's trust decision (2026-11-25): publisher kivikakk."
+
 [[trusted.dtt]]
 criteria = "safe-to-deploy"
 user-id = 186843 # Sebastien Rousseau (sebastienrousseau)
