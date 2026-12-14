@@ -824,10 +824,13 @@ mod tests {
         )
         .unwrap();
 
-        let page = walkdir::WalkDir::new(site_dir.path())
+        let mut files = Vec::new();
+        crate::utilities::file::collect_sorted_files(
+            site_dir.path(),
+            &mut files,
+        );
+        let page = files
             .into_iter()
-            .filter_map(std::result::Result::ok)
-            .map(|e| e.into_path())
             .find(|p| {
                 p.file_name().is_some_and(|n| n == "index.html")
                     && p.to_string_lossy().contains("faq")
@@ -921,11 +924,12 @@ mod tests {
         let mut out = std::collections::BTreeMap::new();
         // `compile` writes the rendered site into `site_path`, not the
         // build directory it stages through.
-        for entry in walkdir::WalkDir::new(site_dir.path())
-            .into_iter()
-            .filter_map(std::result::Result::ok)
-        {
-            let path = entry.path();
+        let mut files = Vec::new();
+        crate::utilities::file::collect_sorted_files(
+            site_dir.path(),
+            &mut files,
+        );
+        for path in &files {
             if path.extension().and_then(|e| e.to_str()) == Some("html")
             {
                 let rel = path

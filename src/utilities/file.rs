@@ -3,8 +3,10 @@
 
 use crate::models::data::FileData;
 use log::warn;
-use std::{fs, io, path::Path};
-use walkdir::WalkDir;
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+};
 
 /// Maximum file size in bytes (10 MiB).
 const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
@@ -49,19 +51,12 @@ pub fn add(path: &Path) -> io::Result<Vec<FileData>> {
     // under each tag on `/tags/index.html`. The tag keys were already
     // sorted; the pages within a tag inherited this walk.
     //
-    // `sort_by_file_name` orders siblings within each directory and keeps
-    // the traversal depth-first, so the result is a total order over the
-    // tree rather than merely a shuffled one.
-    for entry in WalkDir::new(path)
-        .sort_by_file_name()
-        .into_iter()
-        .filter_map(Result::ok)
-    {
-        if !entry.file_type().is_file() {
-            continue;
-        }
-        let abs = entry.path();
-        let rel = abs.strip_prefix(path).unwrap_or(abs);
+    // Depth-first traversal with siblings sorted by file name so the
+    // returned order is identical across APFS, ext4, and NTFS.
+    let mut paths = Vec::new();
+    collect_sorted_files(path, &mut paths);
+    for abs in &paths {
+        let rel = abs.strip_prefix(path).unwrap_or(abs.as_path());
         // Use forward slashes regardless of platform — these names
         // become URL path components downstream.
         let file_name = rel
@@ -113,6 +108,26 @@ pub fn add(path: &Path) -> io::Result<Vec<FileData>> {
         });
     }
     Ok(out)
+}
+
+pub(crate) fn collect_sorted_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(read_dir) = fs::read_dir(dir) else {
+        return;
+    };
+    let mut entries: Vec<fs::DirEntry> =
+        read_dir.filter_map(Result::ok).collect();
+    entries.sort_by_key(fs::DirEntry::file_name);
+    for entry in entries {
+        let p = entry.path();
+        let Ok(meta) = fs::metadata(&p) else {
+            continue;
+        };
+        if meta.is_dir() {
+            collect_sorted_files(&p, out);
+        } else if meta.is_file() {
+            out.push(p);
+        }
+    }
 }
 
 fn escape_xml_text(content: &str) -> String {
