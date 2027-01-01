@@ -2,8 +2,8 @@
 # cargo-vet imports lock
 
 [[publisher.ammonia]]
-version = "4.2.7"
-when = "2026-12-23"
+version = "4.2.9"
+when = "2026-12-31"
 user-id = 2286
 user-login = "notriddle"
 user-name = "Michael Howell"
@@ -23,18 +23,18 @@ user-login = "fitzgen"
 user-name = "Nick Fitzgerald"
 
 [[publisher.comrak]]
+version = "0.56.0"
+when = "2026-10-06"
+user-id = 6356
+user-login = "kivikakk"
+user-name = "Asherah Connor"
+
+[[publisher.comrak]]
 version = "1.4.0"
 when = "2026-12-09"
 user-id = 6356
 user-login = "kivikakk"
 user-name = "Asherah Connor"
-
-[[publisher.dtt]]
-version = "0.0.11"
-when = "2026-07-24"
-user-id = 186843
-user-login = "sebastienrousseau"
-user-name = "Sebastien Rousseau"
 
 [[publisher.form_urlencoded]]
 version = "1.2.3"
@@ -67,13 +67,6 @@ version = "0.4.35"
 when = "2026-10-30"
 trusted-publisher = "github:rust-lang/log"
 
-[[publisher.metadata-gen]]
-version = "0.0.11"
-when = "2026-12-01"
-user-id = 186843
-user-login = "sebastienrousseau"
-user-name = "Sebastien Rousseau"
-
 [[publisher.noyalib]]
 version = "0.0.63"
 when = "2026-11-19"
@@ -83,11 +76,6 @@ trusted-publisher = "github:sebastienrousseau/noyalib"
 version = "0.0.64"
 when = "2026-11-23"
 trusted-publisher = "github:sebastienrousseau/noyalib"
-
-[[publisher.oxml]]
-version = "0.0.20"
-when = "2026-12-05"
-trusted-publisher = "github:sebastienrousseau/oxml"
 
 [[publisher.regex]]
 version = "1.13.2"
@@ -167,8 +155,8 @@ user-login = "hsivonen"
 user-name = "Henri Sivonen"
 
 [[publisher.uuid]]
-version = "1.29.3"
-when = "2026-11-17"
+version = "1.30.0"
+when = "2026-12-22"
 user-id = 3204
 user-login = "KodrAus"
 user-name = "Ashley Mannix"
